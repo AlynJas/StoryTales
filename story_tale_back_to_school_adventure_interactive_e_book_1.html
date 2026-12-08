@@ -1,0 +1,2153 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Story Tale: Back to School Adventure — Interactive E-book ม.1</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,500;0,600;0,700;0,800;1,600&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <style>
+    /* Base Typography & Warm Pastel Book Palette */
+    :root {
+      --bg-desk: #EAF3FC;
+      --paper-cream: #FFFDF9;
+      --paper-edge: #F3EFE6;
+      --ink-primary: #1E293B;
+      --ink-secondary: #475569;
+      --sky-accent: #0284C7;
+      --sky-soft: #E0F2FE;
+      --amber-highlight: #FEF08A;
+      --amber-border: #F59E0B;
+      --emerald-soft: #DCFCE7;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: var(--bg-desk);
+      background-image: radial-gradient(#CBD5E1 0.85px, transparent 0.85px);
+      background-size: 22px 22px;
+      color: var(--ink-primary);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-en {
+      font-family: 'Nunito', sans-serif;
+    }
+
+    .font-th {
+      font-family: 'Sarabun', sans-serif;
+    }
+
+    /* Realistic Physical Book Spread Styling */
+    .book-wrapper {
+      background: #CBD5E1;
+      border-radius: 22px;
+      padding: 8px;
+      box-shadow:
+        0 20px 45px -12px rgba(15, 23, 42, 0.16),
+        0 4px 12px rgba(15, 23, 42, 0.06);
+      position: relative;
+    }
+
+    .book-cover-board {
+      background: linear-gradient(135deg, #BAE6FD 0%, #E0F2FE 50%, #FDE68A 100%);
+      border-radius: 20px;
+      padding: 10px;
+      box-shadow:
+        inset 0 2px 4px rgba(255, 255, 255, 0.8),
+        0 18px 36px -10px rgba(2, 132, 199, 0.2);
+    }
+
+    .book-paper {
+      background-color: var(--paper-cream);
+      border-radius: 16px;
+      position: relative;
+      box-shadow: inset 0 0 30px rgba(243, 239, 230, 0.75);
+    }
+
+    /* Center Book Spine Crease on Desktop Spread */
+    @media (min-width: 1024px) {
+      .book-spread {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        position: relative;
+      }
+      .book-spread::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 50%;
+        width: 36px;
+        transform: translateX(-50%);
+        background: linear-gradient(
+          90deg,
+          rgba(15, 23, 42, 0) 0%,
+          rgba(15, 23, 42, 0.05) 38%,
+          rgba(15, 23, 42, 0.12) 50%,
+          rgba(15, 23, 42, 0.05) 62%,
+          rgba(15, 23, 42, 0) 100%
+        );
+        pointer-events: none;
+        z-index: 10;
+      }
+      .book-page-left {
+        border-right: 1px solid #E2E8F0;
+        border-radius: 16px 0 0 16px;
+      }
+      .book-page-right {
+        border-radius: 0 16px 16px 0;
+      }
+    }
+
+    /* Page Turn Transition */
+    .page-turn-enter {
+      animation: pageTurnIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes pageTurnIn {
+      0% {
+        opacity: 0.35;
+        transform: perspective(1000px) rotateY(-4deg) translateX(8px);
+      }
+      100% {
+        opacity: 1;
+        transform: perspective(1000px) rotateY(0deg) translateX(0);
+      }
+    }
+
+    /* Interactive Target Vocabulary Highlight */
+    .vocab-token {
+      background-color: #FEF3C7;
+      border-bottom: 2.5px dashed #D97706;
+      color: #92400E;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-block;
+      line-height: 1.35;
+    }
+
+    .vocab-token:hover,
+    .vocab-token:focus {
+      background-color: #FDE68A;
+      transform: translateY(-1px);
+      box-shadow: 0 3px 8px rgba(217, 119, 6, 0.22);
+      outline: none;
+    }
+
+    .vocab-token.active-word {
+      background-color: #FCD34D;
+      border-bottom-style: solid;
+      color: #78350F;
+    }
+
+    /* Sentence reading active state */
+    .sentence-reading {
+      background-color: #E0F2FE;
+      border-radius: 10px;
+      transition: background-color 0.25s ease;
+    }
+
+    /* Teacher Projector Mode Scaling */
+    body.projector-mode .story-text-body {
+      font-size: 2rem !important;
+      line-height: 1.65 !important;
+    }
+    body.projector-mode .translation-text-body {
+      font-size: 1.45rem !important;
+      line-height: 1.6 !important;
+    }
+
+    /* Gentle SVG Animations for Story Illustrations */
+    @keyframes floatCloud {
+      0%, 100% { transform: translateX(0px); }
+      50% { transform: translateX(12px); }
+    }
+    @keyframes gentleWalk {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-4px) rotate(1.2deg); }
+    }
+    @keyframes waveHand {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-14deg); }
+    }
+    @keyframes bounceBall {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-16px); }
+    }
+    @keyframes shuttleArc {
+      0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+      50% { transform: translate(26px, -22px) rotate(25deg); }
+    }
+    @keyframes penWrite {
+      0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+      25% { transform: translate(4px, -2px) rotate(-4deg); }
+      75% { transform: translate(-3px, 1px) rotate(3deg); }
+    }
+    @keyframes sunPulse {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.07); opacity: 1; }
+    }
+    @keyframes flagWave {
+      0%, 100% { transform: skewY(0deg); }
+      50% { transform: skewY(-3deg); }
+    }
+
+    .anim-cloud { animation: floatCloud 5.5s ease-in-out infinite; }
+    .anim-walk { animation: gentleWalk 2.2s ease-in-out infinite; transform-origin: bottom center; }
+    .anim-wave { animation: waveHand 1.8s ease-in-out infinite; transform-origin: 70% 80%; }
+    .anim-ball { animation: bounceBall 1.5s ease-in-out infinite; }
+    .anim-shuttle { animation: shuttleArc 2.1s ease-in-out infinite; }
+    .anim-pen { animation: penWrite 1.8s ease-in-out infinite; }
+    .anim-sun { animation: sunPulse 4s ease-in-out infinite; transform-origin: center; }
+    .anim-flag { animation: flagWave 2.6s ease-in-out infinite; transform-origin: left center; }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-200 selection:text-slate-900">
+
+  <!-- Top Utility Header Bar -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-sky-100 shadow-sm">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand / Back to Cover -->
+      <button onclick="navigateTo('cover')" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center shadow-sm group-hover:bg-sky-200 transition">
+          <i class="fa-solid fa-book-open text-lg"></i>
+        </div>
+        <div>
+          <span class="font-en font-extrabold text-base sm:text-lg text-slate-800 block leading-tight">
+            Story Tale <span class="text-sky-600">E-book</span>
+          </span>
+          <span class="text-xs text-slate-500 font-medium block">
+            SPARK 1 Unit 1: Back to School (ม.1 • ต 1.1 ม.1/4)
+          </span>
+        </div>
+      </button>
+
+      <!-- Global Controls -->
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <!-- Accent Switcher (Oxford UK / Cambridge US) -->
+        <div class="flex items-center bg-sky-50 border border-sky-200 rounded-xl p-0.5 text-xs font-en font-bold" title="เลือกสำเนียงเสียงเจ้าของภาษา">
+          <button id="btn-accent-uk" onclick="setAccent('en-GB')" class="px-2.5 py-1.5 rounded-lg bg-sky-600 text-white transition">
+            UK (Oxford)
+          </button>
+          <button id="btn-accent-us" onclick="setAccent('en-US')" class="px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-sky-700 transition">
+            US
+          </button>
+        </div>
+
+        <!-- Translation Language Switcher -->
+        <div class="flex items-center bg-amber-50 border border-amber-200 rounded-xl p-0.5 text-xs font-bold" title="เลือกภาษาคำแปลหลัก">
+          <button id="btn-lang-th" onclick="setTransLang('th')" class="px-2.5 py-1.5 rounded-lg bg-amber-500 text-white transition">
+            ไทย
+          </button>
+          <button id="btn-lang-ms" onclick="setTransLang('ms')" class="px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-amber-700 transition">
+            Bahasa Rumi
+          </button>
+        </div>
+
+        <!-- Glossary Modal Button -->
+        <button onclick="openGlossary()" class="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:border-sky-300 hover:bg-sky-50 text-slate-700 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition shadow-2xs">
+          <i class="fa-solid fa-spell-check text-sky-600"></i>
+          <span class="hidden sm:inline">คลังคำศัพท์ (35 คำ)</span>
+          <span class="sm:hidden">คำศัพท์</span>
+        </button>
+
+        <!-- Teacher Projector Mode Toggle -->
+        <button id="btn-projector" onclick="toggleProjectorMode()" class="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:border-amber-300 hover:bg-amber-50 text-slate-700 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition shadow-2xs" title="ขยายตัวอักษรใหญ่สำหรับฉายขึ้นจอห้องเรียน">
+          <i class="fa-solid fa-chalkboard-user text-amber-600"></i>
+          <span class="hidden md:inline">โหมดครูฉายขึ้นจอ</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Application Viewport -->
+  <main id="app-root" class="max-w-6xl mx-auto px-3 sm:px-6 py-5 sm:py-7">
+    <!-- Dynamic Views Rendered Here -->
+  </main>
+
+  <!-- Interactive Word Pop-up Card (Floating / Centered Modal) -->
+  <div id="word-popup-backdrop" onclick="closeWordPopup()" class="fixed inset-0 bg-slate-900/30 backdrop-blur-[1px] z-40 hidden items-center justify-center p-4">
+    <div id="word-popup-card" onclick="event.stopPropagation()" class="bg-[#FFFDF9] border-2 border-amber-300 rounded-2xl shadow-2xl max-w-sm w-full p-5 transform transition-all">
+      <div class="flex items-start justify-between gap-3 mb-3">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold mb-1">
+            Target Vocabulary • <span id="popup-accent-badge">Oxford UK</span>
+          </span>
+          <h3 id="popup-word" class="font-en text-3xl font-extrabold text-slate-800 leading-tight">classroom</h3>
+          <p id="popup-ipa" class="font-en text-sm font-semibold text-sky-700 mt-0.5">/ˈklɑːs.ruːm/</p>
+        </div>
+        <button onclick="closeWordPopup()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition" aria-label="ปิดหน้าต่างคำศัพท์">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Native Pronunciation Audio Button -->
+      <button id="popup-speak-btn" onclick="speakCurrentPopupWord()" class="w-full py-3 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 active:scale-[0.99] text-white font-bold text-base flex items-center justify-center gap-2.5 shadow-sm transition mb-4">
+        <i class="fa-solid fa-volume-high text-lg"></i>
+        <span>ฟังเสียงเจ้าของภาษา (Listen)</span>
+      </button>
+
+      <!-- Dual Language Meaning Boxes (Thai + Bahasa Rumi) -->
+      <div class="space-y-2.5">
+        <div class="p-3 rounded-xl bg-amber-50/80 border border-amber-200 flex items-center justify-between">
+          <span class="text-xs font-bold text-amber-800 uppercase tracking-wide">ภาษาไทย</span>
+          <span id="popup-th" class="text-lg font-bold text-slate-800">ห้องเรียน</span>
+        </div>
+        <div class="p-3 rounded-xl bg-sky-50/80 border border-sky-200 flex items-center justify-between">
+          <span class="text-xs font-bold text-sky-800 uppercase tracking-wide">Bahasa Rumi</span>
+          <span id="popup-ms" class="font-en text-lg font-bold text-slate-800">Bilik darjah</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Glossary Modal (All 35 Target Words Across 5 Stories) -->
+  <div id="glossary-modal" onclick="closeGlossary()" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 hidden items-center justify-center p-3 sm:p-6">
+    <div onclick="event.stopPropagation()" class="bg-[#FFFDF9] border border-sky-200 rounded-2xl shadow-2xl max-w-4xl w-full max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 bg-sky-50 border-b border-sky-100 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-book-bookmark text-sky-600"></i>
+            คลังคำศัพท์เป้าหมายรวม 35 คำ (SPARK 1: Back to School)
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600">กดปุ่มลำโพงเพื่อฟังเสียงเจ้าของภาษา (Oxford / Cambridge) พร้อมคำแปลไทยและ Bahasa Rumi</p>
+        </div>
+        <button onclick="closeGlossary()" class="w-10 h-10 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <div id="glossary-body" class="p-4 sm:p-6 overflow-y-auto space-y-6">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification (Replaces alert()) -->
+  <div id="toast-box" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-300">
+    <div id="toast-message" class="bg-slate-800 text-white px-5 py-2.5 rounded-full shadow-lg text-sm font-medium flex items-center gap-2"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. COMPLETE CURRICULUM DATA (5 STORIES, 15 PAGES, 35 WORDS, PRE & POST)
+    // =========================================================================
+    const STORIES = [
+      {
+        id: 1,
+        number: "ตอนที่ 1",
+        titleEn: "First Day Back to School",
+        titleTh: "วันแรกของการเปิดเทอม",
+        summaryTh: "Noah เริ่มต้นวันเปิดเทอมวันแรกในชั้น ม.1 พบคุณครูและได้รู้จักเพื่อนใหม่คือ Joseph และ Ava",
+        topicEn: "Noah's first day at school and meeting new friends.",
+        badgeColor: "bg-sky-100 text-sky-800",
+        vocab: [
+          { word: "school", ipa: "/skuːl/", th: "โรงเรียน", ms: "Sekolah" },
+          { word: "new", ipa: "/njuː/", th: "ใหม่", ms: "Baharu" },
+          { word: "student", ipa: "/ˈstjuː.dənt/", th: "นักเรียน", ms: "Murid / Pelajar" },
+          { word: "classroom", ipa: "/ˈklɑːs.ruːm/", th: "ห้องเรียน", ms: "Bilik darjah" },
+          { word: "teacher", ipa: "/ˈtiː.tʃər/", th: "คุณครู", ms: "Guru / Cikgu" },
+          { word: "friends", ipa: "/frendz/", base: "friend", th: "เพื่อน (หลายคน)", ms: "Kawan / Rakan" },
+          { word: "names", ipa: "/neɪmz/", base: "name", th: "ชื่อ (หลายคน)", ms: "Nama" }
+        ],
+        pages: [
+          {
+            pageNum: 1,
+            sceneLabel: "เช้าวันจันทร์หน้าประตูโรงเรียน",
+            en: "It is Monday morning. Noah is at school for the first day of term. He is a new Mathayom 1 student.",
+            th: "เช้าวันจันทร์ โนอาห์อยู่ที่โรงเรียนในวันแรกของการเปิดภาคเรียน เขาเป็นนักเรียนชั้นมัธยมศึกษาปีที่ 1 คนใหม่",
+            ms: "Ini pagi hari Isnin. Noah berada di sekolah pada hari pertama penggal persekolahan. Dia ialah murid Tingkatan 1 yang baharu."
+          },
+          {
+            pageNum: 2,
+            sceneLabel: "ภายในห้องเรียน ม.1",
+            en: "Noah walks into his classroom. His teacher smiles and says hello. Noah feels a little shy.",
+            th: "โนอาห์เดินเข้าไปในห้องเรียนของเขา คุณครูยิ้มและกล่าวทักทาย โนอาห์รู้สึกเขินอายเล็กน้อย",
+            ms: "Noah berjalan masuk ke dalam bilik darjahnya. Gurunya tersenyum dan menyapa. Noah berasa sedikit malu."
+          },
+          {
+            pageNum: 3,
+            sceneLabel: "ทำความรู้จักเพื่อนใหม่",
+            en: "Joseph sits next to Noah and says hi. Ava smiles and shares her book. Now Noah has two new friends and knows their names.",
+            th: "โจเซฟนั่งข้างโนอาห์และทักทาย เอวายิ้มและแบ่งปันหนังสือของเธอ ตอนนี้โนอาห์มีเพื่อนใหม่สองคนและรู้จักชื่อของพวกเขาแล้ว",
+            ms: "Joseph duduk di sebelah Noah dan menyapa. Ava tersenyum dan berkongsi bukunya. Kini Noah mempunyai dua orang kawan baharu dan mengetahui nama mereka."
+          }
+        ],
+        preTest: [
+          { q: "คำว่า 'classroom' หมายถึงข้อใด?", options: ["ห้องเรียน", "สนามกีฬา", "โรงอาหาร"], ans: 0 },
+          { q: "คำว่า 'teacher' ตรงกับความหมายใด?", options: ["นักเรียน", "คุณครู", "เพื่อนร่วมชั้น"], ans: 1 },
+          { q: "คำว่า 'student' หมายถึงข้อใด?", options: ["โรงเรียน", "หนังสือ", "นักเรียน"], ans: 2 },
+          { q: "คำว่า 'new' ตรงกับภาษาไทยและภาษามลายูข้อใด?", options: ["ใหม่ (Baharu)", "เก่า (Lama)", "ใหญ่ (Besar)"], ans: 0 },
+          { q: "คำว่า 'friend' หมายถึงข้อใด?", options: ["ชื่อ", "เพื่อน", "ห้องสมุด"], ans: 1 }
+        ],
+        postTest: [
+          { type: "Vocab", q: "1. What does 'classroom' mean?", options: ["ห้องเรียน (Bilik darjah)", "สนามฟุตบอล (Padang)", "บ้าน (Rumah)"], ans: 0, exp: "classroom แปลว่า ห้องเรียน (Bilik darjah)" },
+          { type: "Vocab", q: "2. 'Noah is a new Mathayom 1 ______.' เติมคำศัพท์ให้ตรงกับเนื้อเรื่อง", options: ["teacher", "student", "school"], ans: 1, exp: "Noah เป็นนักเรียนชั้น ม.1 คนใหม่ (student)" },
+          { type: "Vocab", q: "3. คำว่า 'teacher' ตรงกับคำแปลข้อใด?", options: ["เพื่อน / Kawan", "ชื่อ / Nama", "คุณครู / Guru"], ans: 2, exp: "teacher แปลว่า คุณครู (Guru)" },
+          { type: "ต 1.1 ม.1/4", q: "4. [Topic / Main Idea] What is this story mainly about?", options: ["Noah's first day at school and his new friends", "Noah's favourite football team", "Noah's trip to Malaysia"], ans: 0, exp: "ใจความสำคัญของตอนที่ 1 คือวันเปิดเทอมวันแรกและการพบเพื่อนใหม่ของ Noah" },
+          { type: "ต 1.1 ม.1/4", q: "5. [Who] Who shares a book with Noah?", options: ["The teacher", "Ava", "Amir"], ans: 1, exp: "จากหน้า 3: 'Ava smiles and shares her book.'" },
+          { type: "ต 1.1 ม.1/4", q: "6. [How] How does Noah feel when he walks into the classroom?", options: ["He feels tired.", "He feels angry.", "He feels a little shy."], ans: 2, exp: "จากหน้า 2: 'Noah feels a little shy.'" }
+        ]
+      },
+      {
+        id: 2,
+        number: "ตอนที่ 2",
+        titleEn: "Our Favourite Subjects",
+        titleTh: "วิชาโปรดของเรา",
+        summaryTh: "Noah, Joseph และ Ava ดูตารางเรียนและพูดคุยแลกเปลี่ยนเกี่ยวกับวิชาเรียนที่แต่ละคนชื่นชอบ",
+        topicEn: "Talking about school subjects and favourite classes.",
+        badgeColor: "bg-amber-100 text-amber-800",
+        vocab: [
+          { word: "study", ipa: "/ˈstʌd.i/", th: "เรียน", ms: "Belajar" },
+          { word: "subjects", ipa: "/ˈsʌb.dʒekts/", base: "subject", th: "วิชาเรียน", ms: "Mata pelajaran" },
+          { word: "Science", ipa: "/ˈsaɪ.əns/", th: "วิทยาศาสตร์", ms: "Sains" },
+          { word: "Art", ipa: "/ɑːt/", th: "ศิลปะ", ms: "Seni visual" },
+          { word: "English", ipa: "/ˈɪŋ.ɡlɪʃ/", th: "ภาษาอังกฤษ", ms: "Bahasa Inggeris" },
+          { word: "Math", ipa: "/mæθ/", th: "คณิตศาสตร์", ms: "Matematik" },
+          { word: "favourite", ipa: "/ˈfeɪ.vər.ɪt/", th: "ที่ชื่นชอบ / โปรดปราน", ms: "Kegemaran" }
+        ],
+        pages: [
+          {
+            pageNum: 1,
+            sceneLabel: "ดูตารางเรียนเช้าวันอังคาร",
+            en: "It is Tuesday morning. Noah, Joseph, and Ava look at their timetable. They study four subjects today.",
+            th: "เช้าวันอังคาร โนอาห์ โจเซฟ และเอวาดูตารางเรียนของพวกเขา วันนี้พวกเขาเรียนสี่วิชา",
+            ms: "Ini pagi hari Selasa. Noah, Joseph, dan Ava melihat jadual waktu mereka. Mereka belajar empat mata pelajaran hari ini."
+          },
+          {
+            pageNum: 2,
+            sceneLabel: "วิชาวิทยาศาสตร์และศิลปะ",
+            en: "Joseph likes Science because he enjoys experiments. Ava likes Art because she loves to draw.",
+            th: "โจเซฟชอบวิชาวิทยาศาสตร์เพราะเขาสนุกกับการทดลอง เอวาชอบวิชาศิลปะเพราะเธอรักการวาดภาพ",
+            ms: "Joseph suka Sains kerana dia seronok membuat eksperimen. Ava suka Seni visual kerana dia suka melukis."
+          },
+          {
+            pageNum: 3,
+            sceneLabel: "วิชาภาษาอังกฤษวิชาโปรดของโนอาห์",
+            en: "Noah likes English best, and he also practices Math. English is his favourite subject because he loves short stories.",
+            th: "โนอาห์ชอบวิชาภาษาอังกฤษมากที่สุด และเขายังฝึกฝนวิชาคณิตศาสตร์ด้วย ภาษาอังกฤษเป็นวิชาโปรดของเขาเพราะเขารักการอ่านเรื่องสั้น",
+            ms: "Noah paling suka Bahasa Inggeris, dan dia juga berlatih Matematik. Bahasa Inggeris ialah mata pelajaran kegemarannya kerana dia suka cerita pendek."
+          }
+        ],
+        preTest: [
+          { q: "คำว่า 'subject' หมายถึงข้อใด?", options: ["วิชาเรียน", "การบ้าน", "กระเป๋านักเรียน"], ans: 0 },
+          { q: "คำว่า 'Science' ตรงกับวิชาใด?", options: ["ศิลปะ", "วิทยาศาสตร์", "พละศึกษา"], ans: 1 },
+          { q: "คำว่า 'favourite' หมายถึงข้อใด?", options: ["ยากลำบาก", "น่าเบื่อ", "ที่ชื่นชอบ / โปรดปราน"], ans: 2 },
+          { q: "คำว่า 'Math' ตรงกับภาษาไทยและภาษามลายูข้อใด?", options: ["คณิตศาสตร์ (Matematik)", "ประวัติศาสตร์ (Sejarah)", "ดนตรี (Muzik)"], ans: 0 },
+          { q: "คำว่า 'study' หมายถึงข้อใด?", options: ["วิ่งเล่น", "เรียน", "นอนหลับ"], ans: 1 }
+        ],
+        postTest: [
+          { type: "Vocab", q: "1. What does 'favourite' mean?", options: ["ที่ชื่นชอบ (Kegemaran)", "เหนื่อย (Penat)", "ใหม่ (Baharu)"], ans: 0, exp: "favourite แปลว่า ที่ชื่นชอบ / โปรดปราน (Kegemaran)" },
+          { type: "Vocab", q: "2. Ava loves to draw, so she likes ______.", options: ["Math", "Art", "Science"], ans: 1, exp: "Ava ชอบวาดภาพ จึงชอบวิชาศิลปะ (Art)" },
+          { type: "Vocab", q: "3. คำว่า 'study' ตรงกับความหมายข้อใด?", options: ["เขียน / Menulis", "พูด / Bercakap", "เรียน / Belajar"], ans: 2, exp: "study แปลว่า เรียน (Belajar)" },
+          { type: "ต 1.1 ม.1/4", q: "4. [Main Idea] What are Noah, Joseph, and Ava talking about?", options: ["Their timetable and favourite school subjects", "After-school football games", "Writing a letter to a penfriend"], ans: 0, exp: "ใจความสำคัญของตอนที่ 2 คือการพูดคุยเรื่องตารางเรียนและวิชาที่แต่ละคนชอบ" },
+          { type: "ต 1.1 ม.1/4", q: "5. [Why] Why does Joseph like Science?", options: ["Because he loves short stories.", "Because he enjoys experiments.", "Because he loves to draw."], ans: 1, exp: "จากหน้า 2: 'Joseph likes Science because he enjoys experiments.'" },
+          { type: "ต 1.1 ม.1/4", q: "6. [What] What is Noah's favourite subject?", options: ["Art", "Science", "English"], ans: 2, exp: "จากหน้า 3: 'English is his favourite subject because he loves short stories.'" }
+        ]
+      },
+      {
+        id: 3,
+        number: "ตอนที่ 3",
+        titleEn: "Sports After School",
+        titleTh: "กีฬาหลังเลิกเรียน",
+        summaryTh: "หลังเลิกเรียนทั้งสามคนไปเล่นกีฬาและทำกิจกรรมร่วมกับเพื่อนที่สนามโรงเรียนอย่างสนุกสนาน",
+        topicEn: "Playing football and badminton after school.",
+        badgeColor: "bg-emerald-100 text-emerald-800",
+        vocab: [
+          { word: "play", ipa: "/pleɪ/", th: "เล่น", ms: "Bermain" },
+          { word: "sports", ipa: "/spɔːts/", base: "sport", th: "กีฬา", ms: "Sukan" },
+          { word: "football", ipa: "/ˈfʊt.bɔːl/", th: "ฟุตบอล", ms: "Bola sepak" },
+          { word: "run", ipa: "/rʌn/", th: "วิ่ง", ms: "Berlari" },
+          { word: "team", ipa: "/tiːm/", th: "ทีม", ms: "Pasukan" },
+          { word: "badminton", ipa: "/ˈbæd.mɪn.tən/", th: "แบดมินตัน", ms: "Badminton" },
+          { word: "tired", ipa: "/ˈtaɪəd/", th: "เหนื่อย", ms: "Penat / Letih" }
+        ],
+        pages: [
+          {
+            pageNum: 1,
+            sceneLabel: "เวลาบ่ายสามโมงหลังเลิกเรียน",
+            en: "School finishes at three o'clock. Joseph asks Noah and Ava to play sports at the school field.",
+            th: "โรงเรียนเลิกเวลาบ่ายสามโมง โจเซฟชวนโนอาห์และเอวาไปเล่นกีฬาที่สนามโรงเรียน",
+            ms: "Sekolah tamat pada pukul tiga. Joseph mengajak Noah dan Ava bermain sukan di padang sekolah."
+          },
+          {
+            pageNum: 2,
+            sceneLabel: "เล่นฟุตบอลและแบดมินตัน",
+            en: "Joseph and Noah play football and run fast with their team. Ava practices badminton near the court.",
+            th: "โจเซฟและโนอาห์เล่นฟุตบอลและวิ่งอย่างรวดเร็วกับทีมของพวกเขา ส่วนเอวาฝึกซ้อมแบดมินตันอยู่ใกล้คอร์ท",
+            ms: "Joseph dan Noah bermain bola sepak dan berlari pantas bersama pasukan mereka. Ava berlatih badminton berhampiran gelanggang."
+          },
+          {
+            pageNum: 3,
+            sceneLabel: "พักดื่มน้ำหลังเล่นกีฬา",
+            en: "After one hour, they feel tired and happy. They drink water and talk about tomorrow's plan.",
+            th: "หลังจากผ่านไปหนึ่งชั่วโมง พวกเขารู้สึกเหนื่อยและมีความสุข พวกเขาดื่มน้ำและพูดคุยเกี่ยวกับแผนสำหรับวันพรุ่งนี้",
+            ms: "Selepas satu jam, mereka berasa penat dan gembira. Mereka minum air dan berbual tentang rancangan hari esok."
+          }
+        ],
+        preTest: [
+          { q: "คำว่า 'sport' หมายถึงข้อใด?", options: ["กีฬา", "ดนตรี", "อาหาร"], ans: 0 },
+          { q: "คำว่า 'team' ตรงกับความหมายใด?", options: ["ผู้ชม", "ทีม", "สนาม"], ans: 1 },
+          { q: "คำว่า 'tired' หมายถึงข้อใด?", options: ["หิว", "ง่วงนอน", "เหนื่อย"], ans: 2 },
+          { q: "คำว่า 'run' ตรงกับภาษาไทยและภาษามลายูข้อใด?", options: ["วิ่ง (Berlari)", "เดิน (Berjalan)", "นั่ง (Duduk)"], ans: 0 },
+          { q: "คำว่า 'play' หมายถึงข้อใด?", options: ["อ่าน", "เล่น", "เขียน"], ans: 1 }
+        ],
+        postTest: [
+          { type: "Vocab", q: "1. What does 'tired' mean?", options: ["เหนื่อย (Penat)", "เขินอาย (Malu)", "ใหม่ (Baharu)"], ans: 0, exp: "tired แปลว่า เหนื่อย (Penat / Letih)" },
+          { type: "Vocab", q: "2. 'Joseph and Noah play ______ with their team.'", options: ["badminton", "football", "Art"], ans: 1, exp: "Joseph และ Noah เล่นฟุตบอล (football) กับทีม" },
+          { type: "Vocab", q: "3. คำว่า 'run' ตรงกับความหมายข้อใด?", options: ["ดื่ม / Minum", "พูด / Bercakap", "วิ่ง / Berlari"], ans: 2, exp: "run แปลว่า วิ่ง (Berlari)" },
+          { type: "ต 1.1 ม.1/4", q: "4. [When] When does school finish?", options: ["At three o'clock", "At nine o'clock", "At five o'clock"], ans: 0, exp: "จากหน้า 1: 'School finishes at three o'clock.'" },
+          { type: "ต 1.1 ม.1/4", q: "5. [What] What sport does Ava practice?", options: ["Football", "Badminton", "Swimming"], ans: 1, exp: "จากหน้า 2: 'Ava practices badminton near the court.'" },
+          { type: "ต 1.1 ม.1/4", q: "6. [Main Idea] What is the main idea of this story?", options: ["Students study Math in the classroom.", "Noah writes a letter at home.", "Friends enjoy playing sports together after school."], ans: 2, exp: "ใจความสำคัญคือเพื่อนๆ สนุกกับการเล่นกีฬาหลังเลิกเรียนร่วมกัน" }
+        ]
+      },
+      {
+        id: 4,
+        number: "ตอนที่ 4",
+        titleEn: "A New Friend from Malaysia",
+        titleTh: "เพื่อนใหม่จากมาเลเซีย",
+        summaryTh: "Noah, Joseph และ Ava ต้อนรับ Amir เพื่อนร่วมชั้นคนใหม่จากประเทศมาเลเซีย และแลกเปลี่ยนข้อมูลเรื่องประเทศและสัญชาติ",
+        topicEn: "Welcoming Amir, a Malaysian new student.",
+        badgeColor: "bg-indigo-100 text-indigo-800",
+        vocab: [
+          { word: "country", ipa: "/ˈkʌn.tri/", th: "ประเทศ", ms: "Negara" },
+          { word: "Malaysia", ipa: "/məˈleɪ.ʒə/", th: "ประเทศมาเลเซีย", ms: "Malaysia" },
+          { word: "nationality", ipa: "/ˌnæʃ.ənˈæl.ə.ti/", th: "สัญชาติ", ms: "Kewarganegaraan" },
+          { word: "Malaysian", ipa: "/məˈleɪ.ʒən/", th: "ชาวมาเลเซีย", ms: "Warganegara Malaysia" },
+          { word: "speak", ipa: "/spiːk/", th: "พูด", ms: "Bercakap / Bertutur" },
+          { word: "welcome", ipa: "/ˈwel.kəm/", th: "ต้อนรับ", ms: "Mengalu-alukan" },
+          { word: "together", ipa: "/təˈɡeð.ər/", th: "ด้วยกัน / ร่วมกัน", ms: "Bersama-sama" }
+        ],
+        pages: [
+          {
+            pageNum: 1,
+            sceneLabel: "ต้อนรับนักเรียนใหม่วันพฤหัสบดี",
+            en: "On Thursday, a new student comes to the class. His name is Amir, and he is from the country of Malaysia.",
+            th: "ในวันพฤหัสบดี มีนักเรียนใหม่เข้ามาในชั้นเรียน ชื่อของเขาคืออามีร์ และเขามาจากประเทศมาเลเซีย",
+            ms: "Pada hari Khamis, seorang murid baharu datang ke kelas. Namanya ialah Amir, dan dia berasal dari negara Malaysia."
+          },
+          {
+            pageNum: 2,
+            sceneLabel: "แลกเปลี่ยนข้อมูลสัญชาติและภาษา",
+            en: "Ava asks about his nationality. Amir says he is Malaysian and can speak Malay and English well.",
+            th: "เอวาถามเกี่ยวกับสัญชาติของเขา อามีร์บอกว่าเขาเป็นชาวมาเลเซีย และสามารถพูดภาษามลายูและภาษาอังกฤษได้ดี",
+            ms: "Ava bertanya tentang kewarganegaraannya. Amir berkata dia warganegara Malaysia dan boleh bertutur dalam bahasa Melayu dan bahasa Inggeris dengan baik."
+          },
+          {
+            pageNum: 3,
+            sceneLabel: "เดินไปโรงอาหารด้วยกัน",
+            en: "Noah and Joseph welcome Amir warmly. They help him find his books and walk together to the canteen.",
+            th: "โนอาห์และโจเซฟต้อนรับอามีร์อย่างอบอุ่น พวกเขาช่วยเขาหาหนังสือและเดินไปที่โรงอาหารด้วยกัน",
+            ms: "Noah dan Joseph mengalu-alukan Amir dengan mesra. Mereka membantunya mencari buku-bukunya dan berjalan bersama-sama ke kantin."
+          }
+        ],
+        preTest: [
+          { q: "คำว่า 'country' หมายถึงข้อใด?", options: ["ประเทศ", "เมืองหลวง", "โรงเรียน"], ans: 0 },
+          { q: "คำว่า 'nationality' ตรงกับความหมายใด?", options: ["ภาษา", "สัญชาติ", "งานอดิเรก"], ans: 1 },
+          { q: "คำว่า 'speak' หมายถึงข้อใด?", options: ["ฟัง", "อ่าน", "พูด"], ans: 2 },
+          { q: "คำว่า 'welcome' ตรงกับภาษาไทยและภาษามลายูข้อใด?", options: ["ต้อนรับ (Mengalu-alukan)", "ลาก่อน (Selamat tinggal)", "ขอบคุณ (Terima kasih)"], ans: 0 },
+          { q: "คำว่า 'together' หมายถึงข้อใด?", options: ["คนเดียว", "ด้วยกัน / ร่วมกัน", "ข้างนอก"], ans: 1 }
+        ],
+        postTest: [
+          { type: "Vocab", q: "1. What does 'nationality' mean?", options: ["สัญชาติ (Kewarganegaraan)", "ประเทศ (Negara)", "วิชาเรียน (Mata pelajaran)"], ans: 0, exp: "nationality แปลว่า สัญชาติ (Kewarganegaraan)" },
+          { type: "Vocab", q: "2. Amir is from Malaysia, so he is ______.", options: ["Thai", "Malaysian", "English"], ans: 1, exp: "มาจากประเทศมาเลเซีย (Malaysia) สัญชาติคือชาวมาเลเซีย (Malaysian)" },
+          { type: "Vocab", q: "3. คำว่า 'together' ตรงกับคำแปลข้อใด?", options: ["ต้อนรับ / Mengalu-alukan", "พูด / Bercakap", "ด้วยกัน / Bersama-sama"], ans: 2, exp: "together แปลว่า ด้วยกัน (Bersama-sama)" },
+          { type: "ต 1.1 ม.1/4", q: "4. [Where] Where does Amir come from?", options: ["Malaysia", "England", "Japan"], ans: 0, exp: "จากหน้า 1: 'His name is Amir, and he is from the country of Malaysia.'" },
+          { type: "ต 1.1 ม.1/4", q: "5. [What] Which languages can Amir speak well?", options: ["Thai and Chinese", "Malay and English", "French and Malay"], ans: 1, exp: "จากหน้า 2: 'Amir says he is Malaysian and can speak Malay and English well.'" },
+          { type: "ต 1.1 ม.1/4", q: "6. [Topic] What is the topic of Story 4?", options: ["Playing badminton at the court", "Studying Science experiments", "Making a new friend from Malaysia"], ans: 2, exp: "หัวข้อเรื่องของตอนที่ 4 คือการได้เพื่อนใหม่จากประเทศมาเลเซีย" }
+        ]
+      },
+      {
+        id: 5,
+        number: "ตอนที่ 5",
+        titleEn: "A Letter to a Penfriend",
+        titleTh: "จดหมายถึงเพื่อนทางจดหมาย",
+        summaryTh: "Noah เขียนจดหมายแนะนำตัวและเล่าเรื่องราวโรงเรียน วิชาโปรด และเพื่อนๆ ส่งให้เพื่อนใหม่ทางจดหมายด้วยความมั่นใจ",
+        topicEn: "Writing a letter to a penfriend about school life.",
+        badgeColor: "bg-rose-100 text-rose-800",
+        vocab: [
+          { word: "write", ipa: "/raɪt/", th: "เขียน", ms: "Menulis" },
+          { word: "letter", ipa: "/ˈlet.ər/", th: "จดหมาย", ms: "Surat" },
+          { word: "lives", ipa: "/lɪvz/", base: "live", th: "อาศัยอยู่", ms: "Tinggal" },
+          { word: "hobby", ipa: "/ˈhɒb.i/", th: "งานอดิเรก", ms: "Hobi" },
+          { word: "happy", ipa: "/ˈhæp.i/", th: "มีความสุข", ms: "Gembira" },
+          { word: "share", ipa: "/ʃeər/", th: "แบ่งปัน", ms: "Berkongsi" },
+          { word: "remember", ipa: "/rɪˈmem.bər/", th: "จดจำ", ms: "Mengingati" }
+        ],
+        pages: [
+          {
+            pageNum: 1,
+            sceneLabel: "เขียนจดหมายบ่ายวันศุกร์",
+            en: "It is Friday afternoon. Noah sits at his desk and begins to write a short letter to a new penfriend.",
+            th: "บ่ายวันศุกร์ โนอาห์นั่งที่โต๊ะเขียนหนังสือและเริ่มเขียนจดหมายสั้นๆ ถึงเพื่อนทางจดหมายคนใหม่",
+            ms: "Ini petang hari Jumaat. Noah duduk di mejanya dan mula menulis surat pendek kepada sahabat pena baharu."
+          },
+          {
+            pageNum: 2,
+            sceneLabel: "เล่าเรื่องงานอดิเรกและเพื่อนๆ",
+            en: "Noah writes about where he lives, his hobby of reading, and his happy days with Joseph, Ava, and Amir.",
+            th: "โนอาห์เขียนเกี่ยวกับสถานที่ที่เขาอาศัยอยู่ งานอดิเรกการอ่านหนังสือ และวันที่มีความสุขร่วมกับโจเซฟ เอวา และอามีร์",
+            ms: "Noah menulis tentang tempat dia tinggal, hobinya membaca, dan hari-hari gembiranya bersama Joseph, Ava, dan Amir."
+          },
+          {
+            pageNum: 3,
+            sceneLabel: "ปิดท้ายสัปดาห์แรกด้วยความประทับใจ",
+            en: "Noah finishes the letter to share his story. He will always remember his great first week at school.",
+            th: "โนอาห์เขียนจดหมายเสร็จเพื่อแบ่งปันเรื่องราวของเขา เขาจะจดจำสัปดาห์แรกที่ยอดเยี่ยมที่โรงเรียนตลอดไป",
+            ms: "Noah menyiapkan surat itu untuk berkongsi ceritanya. Dia akan sentiasa mengingati minggu pertamanya yang hebat di sekolah."
+          }
+        ],
+        preTest: [
+          { q: "คำว่า 'letter' หมายถึงข้อใด?", options: ["จดหมาย", "สมุดวาดภาพ", "ตารางเรียน"], ans: 0 },
+          { q: "คำว่า 'hobby' ตรงกับความหมายใด?", options: ["วิชาเรียน", "งานอดิเรก", "สัญชาติ"], ans: 1 },
+          { q: "คำว่า 'remember' หมายถึงข้อใด?", options: ["ลืม", "แบ่งปัน", "จดจำ"], ans: 2 },
+          { q: "คำว่า 'write' ตรงกับภาษาไทยและภาษามลายูข้อใด?", options: ["เขียน (Menulis)", "อ่าน (Membaca)", "พูด (Bercakap)"], ans: 0 },
+          { q: "คำว่า 'happy' หมายถึงข้อใด?", options: ["เหนื่อย", "มีความสุข", "เขินอาย"], ans: 1 }
+        ],
+        postTest: [
+          { type: "Vocab", q: "1. What does 'hobby' mean?", options: ["งานอดิเรก (Hobi)", "จดหมาย (Surat)", "ทีม (Pasukan)"], ans: 0, exp: "hobby แปลว่า งานอดิเรก (Hobi)" },
+          { type: "Vocab", q: "2. 'Noah sits at his desk and begins to ______ a short letter.'", options: ["run", "write", "speak"], ans: 1, exp: "Noah นั่งที่โต๊ะเพื่อเขียน (write) จดหมายสั้นๆ" },
+          { type: "Vocab", q: "3. คำว่า 'remember' ตรงกับความหมายข้อใด?", options: ["แบ่งปัน / Berkongsi", "อาศัยอยู่ / Tinggal", "จดจำ / Mengingati"], ans: 2, exp: "remember แปลว่า จดจำ (Mengingati)" },
+          { type: "ต 1.1 ม.1/4", q: "4. [What] What is Noah's hobby?", options: ["Reading", "Drawing", "Playing badminton"], ans: 0, exp: "จากหน้า 2: 'Noah writes about where he lives, his hobby of reading...'" },
+          { type: "ต 1.1 ม.1/4", q: "5. [When] When does Noah write the letter?", options: ["On Monday morning", "On Friday afternoon", "On Thursday morning"], ans: 1, exp: "จากหน้า 1: 'It is Friday afternoon.'" },
+          { type: "ต 1.1 ม.1/4", q: "6. [Main Idea] What is the main idea of Story 5?", options: ["Noah forgets his books at school.", "Noah plays football on Friday.", "Noah writes a letter to share his happy first week at school."], ans: 2, exp: "ใจความสำคัญคือ Noah เขียนจดหมายเพื่อแบ่งปันเรื่องราวความประทับใจในสัปดาห์แรกที่โรงเรียน" }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE & PERSISTENCE (localStorage)
+    // =========================================================================
+    const STORAGE_KEY = "story_tale_m1_progress_v1";
+
+    let state = {
+      view: "cover", // 'cover' | 'pretest' | 'reader' | 'posttest'
+      storyId: 1,
+      pageIndex: 0, // 0, 1, 2
+      accent: "en-GB", // 'en-GB' (Oxford UK) | 'en-US'
+      transLang: "th", // 'th' | 'ms'
+      showParagraphTrans: false,
+      speechRate: 1.0,
+      projectorMode: false,
+      activePopupWord: null,
+      // Quiz states
+      preAnswers: {},
+      preSubmitted: false,
+      postMode: "student", // 'student' | 'projector'
+      postAnswers: {},
+      postSubmitted: false,
+      projectorQIndex: 0,
+      projectorShowAnswer: false,
+      progress: loadProgress()
+    };
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.progress));
+      } catch (e) {}
+    }
+
+    function getStoryProgress(storyId) {
+      if (!state.progress[storyId]) {
+        state.progress[storyId] = { preScore: null, postScore: null, completed: false };
+      }
+      return state.progress[storyId];
+    }
+
+    // =========================================================================
+    // 3. NATIVE SPEECH SYNTHESIS (OXFORD / CAMBRIDGE VOICE SELECTION)
+    // =========================================================================
+    let cachedVoices = [];
+    function loadVoices() {
+      if ("speechSynthesis" in window) {
+        cachedVoices = window.speechSynthesis.getVoices();
+      }
+    }
+    if ("speechSynthesis" in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function getBestEnglishVoice(preferredLang) {
+      if (!cachedVoices.length) loadVoices();
+      const langVoices = cachedVoices.filter(v => v.lang && v.lang.toLowerCase().startsWith(preferredLang.toLowerCase()));
+      // Prefer high-quality natural voices (Google UK English, Daniel, Libby, Samantha, etc.)
+      const premiumKeywords = ["google", "natural", "daniel", "libby", "samantha", "enhanced", "premium"];
+      for (const kw of premiumKeywords) {
+        const found = langVoices.find(v => v.name.toLowerCase().includes(kw));
+        if (found) return found;
+      }
+      if (langVoices.length) return langVoices[0];
+      return cachedVoices.find(v => v.lang && v.lang.toLowerCase().startsWith("en")) || null;
+    }
+
+    function speakText(text, rate = 1.0, onStartCb = null, onEndCb = null) {
+      if (!("speechSynthesis" in window)) {
+        showToast("เบราว์เซอร์นี้ไม่รองรับระบบเสียงสังเคราะห์");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = state.accent;
+      utter.rate = rate;
+      utter.pitch = 1.0;
+      const voice = getBestEnglishVoice(state.accent);
+      if (voice) utter.voice = voice;
+
+      if (onStartCb) utter.onstart = onStartCb;
+      if (onEndCb) {
+        utter.onend = onEndCb;
+        utter.onerror = onEndCb;
+      }
+      window.speechSynthesis.speak(utter);
+    }
+
+    // Gentle Page Flip Sound via Web Audio API (No external URL needed)
+    function playPageFlipSound() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const bufferSize = ctx.sampleRate * 0.08;
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.025));
+        }
+        const noise = ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.value = 1100;
+
+        const gain = ctx.createGain();
+        gain.gain.value = 0.08;
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        noise.start();
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 4. CUSTOM ANIMATED SVG ILLUSTRATIONS (1 COVER + 15 STORY PAGES)
+    // =========================================================================
+    function renderCoverCharactersSVG() {
+      return `
+        <svg viewBox="0 0 420 230" class="w-full h-auto max-h-56 mx-auto drop-shadow-sm" role="img" aria-label="ตัวละครหลัก Noah, Joseph และ Ava">
+          <!-- Soft Sky & School Backdrop -->
+          <rect x="10" y="10" width="400" height="210" rx="20" fill="#F0F9FF"/>
+          <circle cx="355" cy="48" r="22" fill="#FDE68A" class="anim-sun"/>
+          <g class="anim-cloud" fill="#FFFFFF" opacity="0.9">
+            <circle cx="75" cy="45" r="14"/><circle cx="92" cy="42" r="18"/><circle cx="110" cy="46" r="13"/>
+          </g>
+          <!-- School Building Silhouette -->
+          <rect x="125" y="65" width="170" height="105" rx="8" fill="#E0F2FE" stroke="#BAE6FD" stroke-width="2"/>
+          <polygon points="115,68 210,32 305,68" fill="#38BDF8"/>
+          <rect x="192" y="122" width="36" height="48" rx="4" fill="#0284C7"/>
+          <circle cx="210" cy="54" r="10" fill="#FFFFFF" stroke="#0284C7" stroke-width="2"/>
+          <path d="M210 48 v6 l4 3" stroke="#0284C7" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <!-- Green Lawn -->
+          <rect x="10" y="168" width="400" height="52" rx="14" fill="#DCFCE7"/>
+
+          <!-- Character 1: Joseph (Left - Sporty & Energetic) -->
+          <g transform="translate(88, 92)" class="anim-walk">
+            <rect x="14" y="54" width="32" height="40" rx="10" fill="#F59E0B"/>
+            <circle cx="30" cy="30" r="20" fill="#FDE68A"/>
+            <path d="M12 24 Q30 6 48 24 Q44 12 30 12 Q16 12 12 24 Z" fill="#1E293B"/>
+            <circle cx="24" cy="30" r="2.3" fill="#1E293B"/>
+            <circle cx="36" cy="30" r="2.3" fill="#1E293B"/>
+            <path d="M24 38 Q30 44 36 38" stroke="#1E293B" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+            <circle cx="52" cy="82" r="10" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>
+            <text x="30" y="110" text-anchor="middle" font-size="11" font-weight="800" fill="#92400E" font-family="Nunito">Joseph</text>
+          </g>
+
+          <!-- Character 2: Noah (Center - Main Boy with Backpack) -->
+          <g transform="translate(178, 86)" class="anim-walk">
+            <!-- Backpack straps -->
+            <rect x="10" y="52" width="44" height="44" rx="12" fill="#0284C7"/>
+            <path d="M18 54 v38 M46 54 v38" stroke="#FDE68A" stroke-width="3.5" stroke-linecap="round"/>
+            <circle cx="32" cy="30" r="22" fill="#FED7AA"/>
+            <path d="M11 26 Q32 4 53 26 Q48 10 32 10 Q16 10 11 26 Z" fill="#334155"/>
+            <circle cx="25" cy="30" r="2.5" fill="#1E293B"/>
+            <circle cx="39" cy="30" r="2.5" fill="#1E293B"/>
+            <path d="M26 39 Q32 45 38 39" stroke="#1E293B" stroke-width="2.3" fill="none" stroke-linecap="round"/>
+            <text x="32" y="114" text-anchor="middle" font-size="12" font-weight="800" fill="#0369A1" font-family="Nunito">Noah</text>
+          </g>
+
+          <!-- Character 3: Ava (Right - Thoughtful Girl with Notebook) -->
+          <g transform="translate(268, 92)" class="anim-walk">
+            <path d="M10 32 Q10 8 30 8 Q50 8 50 32 L52 58 L8 58 Z" fill="#475569"/>
+            <rect x="14" y="54" width="32" height="40" rx="10" fill="#38BDF8"/>
+            <circle cx="30" cy="30" r="19" fill="#FED7AA"/>
+            <circle cx="24" cy="30" r="2.3" fill="#1E293B"/>
+            <circle cx="36" cy="30" r="2.3" fill="#1E293B"/>
+            <path d="M25 38 Q30 43 35 38" stroke="#1E293B" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+            <!-- Notebook -->
+            <rect x="36" y="62" width="18" height="22" rx="3" fill="#FEF08A" stroke="#D97706" stroke-width="1.8"/>
+            <text x="30" y="110" text-anchor="middle" font-size="11" font-weight="800" fill="#0369A1" font-family="Nunito">Ava</text>
+          </g>
+        </svg>
+      `;
+    }
+
+    function getStorySceneSVG(storyId, pageIdx) {
+      const key = `${storyId}-${pageIdx}`;
+      const scenes = {
+        // STORY 1: First Day Back to School
+        "1-0": `
+          <svg viewBox="0 0 440 280" class="w-full h-auto rounded-2xl border border-sky-100 shadow-xs">
+            <rect width="440" height="280" fill="#E0F2FE"/>
+            <circle cx="375" cy="52" r="26" fill="#FDE68A" class="anim-sun"/>
+            <g class="anim-cloud" fill="#FFFFFF">
+              <circle cx="70" cy="55" r="16"/><circle cx="90" cy="50" r="20"/><circle cx="112" cy="56" r="15"/>
+            </g>
+            <!-- School Building -->
+            <rect x="165" y="72" width="215" height="145" rx="10" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="2.5"/>
+            <polygon points="152,75 272,28 392,75" fill="#0284C7"/>
+            <rect x="246" y="152" width="52" height="65" rx="6" fill="#BAE6FD"/>
+            <rect x="225" y="88" width="95" height="24" rx="6" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.5"/>
+            <text x="272" y="104" text-anchor="middle" font-size="12" font-weight="800" fill="#92400E" font-family="Nunito">M.1 SCHOOL</text>
+            <!-- Ground -->
+            <rect y="212" width="440" height="68" fill="#DCFCE7"/>
+            <!-- Noah walking to school -->
+            <g transform="translate(88, 125)" class="anim-walk">
+              <rect x="10" y="54" width="42" height="46" rx="12" fill="#0284C7"/>
+              <path d="M18 56 v40 M44 56 v40" stroke="#FDE68A" stroke-width="3.5"/>
+              <circle cx="31" cy="30" r="22" fill="#FED7AA"/>
+              <path d="M10 26 Q31 4 52 26 Q46 10 31 10 Q16 10 10 26 Z" fill="#334155"/>
+              <circle cx="25" cy="30" r="2.5" fill="#1E293B"/><circle cx="38" cy="30" r="2.5" fill="#1E293B"/>
+              <path d="M26 39 Q32 45 38 39" stroke="#1E293B" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+              <rect x="4" y="106" width="54" height="18" rx="9" fill="#FFFFFF" opacity="0.9"/>
+              <text x="31" y="118" text-anchor="middle" font-size="11" font-weight="800" fill="#0369A1" font-family="Nunito">Noah (M.1)</text>
+            </g>
+          </svg>`,
+
+        "1-1": `
+          <svg viewBox="0 0 440 280" class="w-full h-auto rounded-2xl border border-sky-100 shadow-xs">
+            <rect width="440" height="280" fill="#FFFBEB"/>
+            <!-- Classroom Wall & Whiteboard -->
+            <rect x="35" y="28" width="230" height="125" rx="10" fill="#FFFFFF" stroke="#94A3B8" stroke-width="4"/>
+            <text x="150" y="72" text-anchor="middle" font-size="18" font-weight="800" fill="#0284C7" font-family="Nunito">Welcome to M.1!</text>
+            <text x="150" y="102" text-anchor="middle" font-size="13" font-weight="700" fill="#64748B" font-family="Nunito">Classroom 1/1</text>
+            <rect y="215" width="440" height="65" fill="#FDE68A" opacity="0.6"/>
+            <!-- Smiling Teacher -->
+            <g transform="translate(275, 92)">
+              <path d="M12 36 Q12 8 36 8 Q60 8 60 36 L62 68 L10 68 Z" fill="#1E293B"/>
+              <rect x="14" y="62" width="44" height="58" rx="12" fill="#0EA5E9"/>
+              <circle cx="36" cy="34" r="22" fill="#FED7AA"/>
+              <circle cx="29" cy="34" r="2.5" fill="#1E293B"/><circle cx="43" cy="34" r="2.5" fill="#1E293B"/>
+              <path d="M29 43 Q36 50 43 43" stroke="#1E293B" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+              <g class="anim-wave">
+                <rect x="-4" y="64" width="16" height="32" rx="8" fill="#FED7AA"/>
+              </g>
+              <rect x="64" y="12" width="66" height="26" rx="12" fill="#E0F2FE" stroke="#38BDF8" stroke-width="1.5"/>
+              <text x="97" y="29" text-anchor="middle" font-size="12" font-weight="800" fill="#0369A1" font-family="Nunito">Hello!</text>
+            </g>
+            <!-- Shy Noah -->
+            <g transform="translate(85, 128)" class="anim-walk">
+              <rect x="12" y="50" width="40" height="44" rx="12" fill="#0284C7"/>
+              <circle cx="32" cy="28" r="21" fill="#FED7AA"/>
+              <path d="M12 24 Q32 4 52 24 Z" fill="#334155"/>
+              <circle cx="26" cy="28" r="2.3" fill="#1E293B"/><circle cx="38" cy="28" r="2.3" fill="#1E293B"/>
+              <circle cx="21" cy="34" r="3.5" fill="#FDA4AF" opacity="0.7"/>
+              <circle cx="43" cy="34" r="3.5" fill="#FDA4AF" opacity="0.7"/>
+              <path d="M28 38 Q32 41 36 38" stroke="#1E293B" stroke-width="2" fill="none" stroke-linecap="round"/>
+            </g>
+          </svg>`,
+
+        "1-2": `
+          <svg viewBox="0 0 440 280" class="w-full h-auto rounded-2xl border border-sky-100 shadow-xs">
+            <rect width="440" height="280" fill="#F0F9FF"/>
+            <rect y="210" width="440" height="70" fill="#E0F2FE"/>
+            <!-- Joseph (Left) -->
+            <g transform="translate(65, 108)" class="anim-walk">
+              <rect x="14" y="54" width="38" height="48" rx="12" fill="#F59E0B"/>
+              <circle cx="33" cy="30" r="21" fill="#FDE68A"/>
+              <path d="M14 24 Q33 6 52 24 Z" fill="#1E293B"/>
+              <circle cx="27" cy="30" r="2.4" fill="#1E293B"/><circle cx="39" cy="30" r="2.4" fill="#1E293B"/>
+              <path d="M27 38 Q33 44 39 38" stroke="#1E293B" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+              <rect x="44" y="10" width="44" height="24" rx="10" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.5"/>
+              <text x="66" y="26" text-anchor="middle" font-size="12" font-weight="800" fill="#92400E" font-family="Nunito">Hi!</text>
+              <text x="33" y="118" text-anchor="middle" font-size="11" font-weight="800" fill="#92400E" font-family="Nunito">Joseph</text>
+            </g>
+            <!-- Noah (Center Happy) -->
+            <g transform="translate(188, 108)">
+              <rect x="14" y="54" width="38" height="48" rx="12" fill="#0284C7"/>
+              <circle cx="33" cy="30" r="21" fill="#FED7AA"/>
+              <path d="M14 24 Q33 6 52 24 Z" fill="#334155"/>
+              <circle cx="27" cy="30" r="2.4" fill="#1E293B"/><circle cx="39" cy="30" r="2.4" fill="#1E293B"/>
+              <path d="M26 38 Q33 46 40 38" stroke="#1E293B" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+              <text x="33" y="118" text-anchor="middle" font-size="11" font-weight="800" fill="#0369A1" font-family="Nunito">Noah</text>
+            </g>
+            <!-- Ava Sharing Book (Right) -->
+            <g transform="translate(305, 108)" class="anim-walk">
+              <path d="M12 32 Q12 8 33 8 Q54 8 54 32 L56 60 L10 60 Z" fill="#475569"/>
+              <rect x="14" y="54" width="38" height="48" rx="12" fill="#38BDF8"/>
+              <circle cx="33" cy="30" r="20" fill="#FED7AA"/>
+              <circle cx="27" cy="30" r="2.4" fill="#1E293B"/><circle cx="39" cy="30" r="2.4" fill="#1E293B"/>
+              <path d="M27 38 Q33 44 39 38" stroke="#1E293B" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+              <!-- Shared Open Book -->
+              <rect x="-14" y="64" width="34" height="24" rx="4" fill="#FEF08A" stroke="#D97706" stroke-width="2"/>
+              <line x1="3" y1="64" x2="3" y2="88" stroke="#D97706" stroke-width="2"/>
+              <text x="33" y="118" text-anchor="middle" font-size="11" font-weight="800" fill="#0369A1" font-family="Nunito">Ava</text>
+            </g>
+          </svg>`,
+
+        // STORY 2: Our Favourite Subjects
+        "2-0": `
+          <svg viewBox="0 0 440 280" class="w-full h-auto rounded-2xl border border-sky-100 shadow-xs">
+            <rect width="440" height="280" fill="#FFFDF7"/>
+            <!-- Timetable Board -->
+            <rect x="55" y="26" width="330" height="150" rx="14" fill="#FFFFFF" stroke="#38BDF8" stroke-width="3"/>
+            <rect x="55" y="26" width="330" height="34" rx="10" fill="#0284C7"/>
+            <text x="220" y="48" text-anchor="middle" font-size="14" font-weight="800" fill="#FFFFFF" font-family="Nunito">TUESDAY TIMETABLE (4 SUBJECTS)</text>
+            <!-- 4 Subject Cards -->
+            <g font-family="Nunito" font-weight="800" font-size="12" text-anchor="middle">
+              <rect x="75" y="76" width="66" height="82" rx="10" fill="#DCFCE7" stroke="#22C55E" stroke-width="2"/>
+              <text x="108" y="114" fill="#166534">1. Science</text>
+              <rect x="150" y="76" width="66" height="82" rx="10" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/>
+              <text x="183" y="114" fill="#92400E">2. Art</text>
+              <rect x="225" y="76" width="66" height="82" rx="10" fill="#E0F2FE" stroke="#0284C7" stroke-width="2"/>
+              <text x="258" y="114" fill="#0369A1">3. English</text>
+              <rect x="300" y="76" width="66" height="82" rx="10" fill="#FCE7F3" stroke="#EC4899" stroke-width="2"/>
+              <text x="333" y="114" fill="#9D174D">4. Math</text>
+            </g>
+            <!-- Three Students Looking Up -->
+            <g transform="translate(115, 188)" class="anim-walk">
+              <circle cx="30" cy="24" r="18" fill="#FDE68A"/><rect x="14" y="44" width="32" height="36" rx="8" fill="#F59E0B"/>
+              <circle cx="105" cy="24" r="18" fill="#FED7AA"/><rect x="89" y="44" width="32" height="36" rx="8" fill="#0284C7"/>
+              <circle cx="180" cy="24" r="18" fill="#FED7AA"/><rect x="164" y="44" width="32" height="36" rx="8" fill="#38BDF8"/>
+            </g>
+          </svg>`,
+
+        "2-1": `
+          <svg viewBox="0 0 440 280" class="w-full h-auto rounded-2xl border border-sky-100 shadow-xs">
+            <rect width="440" height="280" fill="#F0FDF4"/>
+            <line x1="220" y1="20" x2="220" y2="260" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="6 6"/>
+            <!-- Left: Joseph & Science Flask -->
+            <g transform="translate(35, 38)">
+              <rect x="10" y="10" width="155" height="205" rx="16" fill="#FFFFFF" stroke="#86EFAC" stroke-width="2"/>
+              <text x="87" y="38" text-anchor="middle" font-size="15" font-weight="800" fill="#15803D" font-family="Nunito">Science</text>
+              <!-- Bubbling Beaker -->
+              <polygon points="65,115 110,115 124,165 51,165" fill="#BAE6FD" stroke="#0284C7" stroke-width="2.5"/>
+              <circle cx="80" cy="98" r="6" fill="#38BDF8" class="anim-ball"/>
+              <circle cx="96" cy="86" r="8" fill="#FDE047" class="anim-sun"/>
+              <text x="87" y="195" text-anchor="middle" font-size="13" font-weight="800" fill="#1E293B" font-family="Nunito">Joseph: Experiments!</text>
+            </g>
+            <!-- Right: Ava & Art Palette -->
+            <g transform="translate(238, 38)">
+              <rect x="10" y="10" width="155" height="205" rx="16" fill="#FFFFFF" stroke="#FDE68A" stroke-width="2"/>
+              <text x="87" y="38" text-anchor="middle" font-size="15" font-weight="800" fill="#B45309" font-family="Nunito">Art</text>
+              <!-- Easel & Canvas -->
+              <rect x="48" y="65" width="78" height="65" rx="6" fill="#FFFBEB" stroke="#D97706" stroke-width="2.5"/>
+              <circle cx="72" cy="92" r="10" fill="#F59E0B"/>
+              <polygon points="65,122 88,92 112,122" fill="#38BDF8"/>
+              <line x1="65" y1="130" x2="55" y2="165" stroke="#92400E" stroke-width="3"/>
+              <line x1="108" y1="130" x2="118" y2="165" stroke="#92400E" stroke-width="3"/>
+              <text x="87" y="195" text-anchor="middle" font-size="13" font-weight="800" fill="#1E293B" font-family="Nunito">Ava: Loves to Draw!</text>
+            </g>
+          </svg>`,
+
+        "2-2": `
+          <svg viewBox="0 0 440 280" class="w-full h-auto rounded-2xl border border-sky-100 shadow-xs">
+            <rect width="440" height="280" fill="#EFF6FF"/>
+            <!-- Floating Storybooks & Math Symbols -->
+            <g class="anim-cloud">
+              <rect x="65" y="42" width="90" height="58" rx="12" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/>
+              <text x="110" y="75" text-anchor="middle" font-size="14" font-weight="800" fill="#92400E" font-family="Nunito">1 + 2 = 3 Math</text>
+            </g>
+            <g class="anim-sun">
+              <rect x="275" y="38" width="105" height="64" rx="12" fill="#DBEAFE" stroke="#0284C7" stroke-width="2.5"/>
+              <text x="327" y="68" text-anchor="middle" font-size="14" font-weight="800" fill="#0369A1" font-family="Nunito">★ English ★</text>
+              <text x="327" y="88" text-anchor="middle" font-size="11" font-weight="700" fill="#0284C7" font-family="Nunito">Favourite!</text>
+            </g>
+            <!-- Noah Reading Happily -->
+            <g transform="translate(175, 112)">
+              <rect x="14" y="54" width="62" height="68" rx="14" fill="#0284C7"/>
+              <circle cx="45" cy="30" r="24" fill="#FED7AA"/>
+              <path d="M22 25 Q45 4 68 25 Z" fill="#334155"/>
+              <circle cx="38" cy="30" r="2.6" fill="#1E293B"/><circle cx="52" cy="30" r="2.6" fill="#1E293B"/>
+              <path d="M38 40 Q45 48 52 40" stroke="#1E293B" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+              <!-- Open English Storybook -->
+              <rect x="8" y="74" width="74" height="42" rx="6" fill="#FFFFFF" stroke="#F59E0B" stroke-width="2.5"/>
+              <line x1="45" y1="74" x2="45" y2="116" stroke="#F59E0B" stroke-width="2"/>
+              <text x="26" y="98" text-anchor="middle" font-size="11" font-weight="800" fill="#0284C7" font-family="Nunito">ABC</text>
+              <text x="63" y="98" text-anchor="middle" font-size="11" font-weight="800" fill="#D97706" font-family="Nunito">Story</text>
+            </g>
+          </svg>`,
+
+        // STORY 3: Sports After School
+        "3-0": `
+          <svg viewBox="0 0 440 280" class="w-full h-auto rounded-2xl border border-sky-100 shadow-xs">
+            <rect width="440" height="280" fill="#E0F2FE"/>
+            <!-- School Clock at 3:00 -->
+            <circle cx="80" cy="65" r="34" fill="#FFFFFF" stroke="#0284C7" stroke-width="4"/>
+            <line x1="80" y1="65" x2="80" y2="43" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+            <line x1="80" y1="65" x2="98" y2="65" stroke="#D97706" stroke-width="3" stroke-linecap="round"/>
+            <text x="80" y="116" text-anchor="middle" font-size="13" font-weight="800" fill="#0369A1" font-family="Nunito">3:00 PM</text>
+            <!-- Green Sports Field -->
+            <rect y="185" width="440" height="95" fill="#86EFAC"/>
+            <line x1="0" y1="215" x2="440" y2="215" stroke="#FFFFFF" stroke-width="3"/>
+            <!-- Joseph Inviting Noah & Ava -->
+            <g transform="translate(155, 110)" class="anim-walk">
+              <circle cx="30" cy="26" r="19" fill="#FDE68A"/><rect x="14" y="46" width="32" height="44" rx="10" fill="#F59E0B"/>
+              <circle cx="110" cy="26" r="19" fill="#FED7AA"/><rect x="94" y="46" width="32" height="44" rx="10" fill="#0284C7"/>
+              <circle cx="185" cy="26" r="19" fill="#FED7AA"/><rect x="169" y="46" width="32" height="44" rx="10" fill="#38BDF8"/>
+              <rect x="10" y="-12" width="135" height="26" rx="12" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.5"/>
+              <text x="77" y="5" text-anchor="middle" font-size="12" font-weight="800" fill="#92400E" font-family="Nunito">Let's play sports!</text>
+            </g>
+          </svg>`,
+
+        "3-1": `
+          <svg viewBox="0 0 440 280" class="w-full h-auto rounded-2xl border border-sky-100 shadow-xs">
+            <rect width="440" height="280" fill="#DCFCE7"/>
+            <rect width="440" height="125" fill="#E0F2FE"/>
+            <!-- Football Goal & Ball (Left) -->
+            <rect x="28" y="92" width="75" height="65" fill="none" stroke="#FFFFFF" stroke-width="4"/>
+            <g transform="translate(95, 128)" class="anim-walk">
+              <circle cx="24" cy="22" r="17" fill="#FDE68A"/><rect x="10" y="40" width="28" height="40" rx="8" fill="#F59E0B"/>
+              <circle cx="80" cy="22" r="17" fill="#FED7AA"/><rect x="66" y="40" width="28" height="40" rx="8" fill="#0284C7"/>
+            </g>
+            <circle cx="145" cy="212" r="13" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.5" class="anim-ball"/>
+            <!-- Badminton Net & Ava (Right) -->
+            <line x1="275" y1="145" x2="275" y2="215" stroke="#475569" stroke-width="3"/>
+            <rect x="275" y="150" width="65" height="28" fill="#FFFFFF" opacity="0.75" stroke="#94A3B8" stroke-width="1.5"/>
+            <g transform="translate(345, 128)" class="anim-walk">
+              <circle cx="24" cy="22" r="17" fill="#FED7AA"/><rect x="10" y="40" width="28" height="40" rx="8" fill="#38BDF8"/>
+            </g>
+            <!-- Shuttlecock -->
+            <polygon points="315,122 325,112 330,126" fill="#FDE047" stroke="#D97706" stroke-width="1.5" class="anim-shuttle"/>
+          </svg>`,
+
+        "3-2": `
+          <svg viewBox="0 0 440 280" class="w-full h-auto rounded-2xl border border-sky-100 shadow-xs">
+            <rect width="440" height="280" fill="#FFFBEB"/>
+            <rect y="195" width="440" height="85" fill="#BBF7D0"/>
+            <!-- Three Friends Resting & Drinking Water -->
+            <g transform="translate(80, 108)">
+              <!-- Joseph -->
+              <circle cx="35" cy="28" r="20" fill="#FDE68A"/><rect x="17" y="50" width="36" height="44" rx="10" fill="#F59E0B"/>
+              <path d="M29 36 Q35 43 41 36" stroke="#1E293B" stroke-width="2.2" fill="none"/>
+              <rect x="54" y="46" width="12" height="24" rx="4" fill="#38BDF8"/>
+              <!-- Noah -->
+              <circle cx="135" cy="28" r="20" fill="#FED7AA"/><rect x="117" y="50" width="36" height="44" rx="10" fill="#0284C7"/>
+              <path d="M129 36 Q135 43 141 36" stroke="#1E293B" stroke-width="2.2" fill="none"/>
+              <rect x="154" y="46" width="12" height="24" rx="4" fill="#38BDF8"/>
+              <!-- Ava -->
+              <circle cx="235" cy="28" r="20" fill="#FED7AA"/><rect x="217" y="50" width="36" height="44" rx="10" fill="#38BDF8"/>
+              <path d="M229 36 Q235 43 241 36" stroke="#1E293B" stroke-width="2.2" fill="none"/>
+            </g>
+            <rect x="115" y="34" width="210" height="36" rx="16" fill="#FFFFFF" stroke="#22C55E" stroke-width="2"/>
+            <text x="220" y="57" text-anchor="middle" font-size="14" font-weight="800" fill="#15803D" font-family="Nunito">Tired &amp; Happy! 💧</text>
+          </svg>`,
+
+        // STORY 4: A New Friend from Malaysia
+        "4-0": `
+          <svg viewBox="0 0 440 280" class="w-full h-auto rounded-2xl border border-sky-100 shadow-xs">
+            <rect width="440" height="280" fill="#F0F9FF"/>
+            <!-- Malaysia Flag & Map Card on Wall -->
+            <g transform="translate(245, 34)" class="anim-flag">
+              <rect width="145" height="84" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+              <rect x="12" y="12" width="121" height="42" rx="4" fill="#EF4444"/>
+              <rect x="12" y="20" width="121" height="6" fill="#FFFFFF"/>
+              <rect x="12" y="32" width="121" height="6" fill="#FFFFFF"/>
+              <rect x="12" y="44" width="121" height="6" fill="#FFFFFF"/>
+              <rect x="12" y="12" width="56" height="26" fill="#1D4ED8"/>
+              <circle cx="36" cy="25" r="7" fill="#FACC15"/>
+              <text x="72" y="72" text-anchor="middle" font-size="13" font-weight="800" fill="#1E293B" font-family="Nunito">MALAYSIA</text>
+            </g>
+            <!-- Amir (New Malaysian Student) -->
+            <g transform="translate(115, 108)" class="anim-walk">
+              <rect x="14" y="54" width="44" height="54" rx="12" fill="#10B981"/>
+              <circle cx="36" cy="30" r="22" fill="#FDBA74"/>
+              <!-- Songkok / Cap -->
+              <rect x="16" y="6" width="40" height="14" rx="4" fill="#1E293B"/>
+              <circle cx="29" cy="30" r="2.5" fill="#1E293B"/><circle cx="43" cy="30" r="2.5" fill="#1E293B"/>
+              <path d="M29 39 Q36 46 43 39" stroke="#1E293B" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+              <text x="36" y="124" text-anchor="middle" font-size="13" font-weight="800" fill="#047857" font-family="Nunito">Amir (Malaysia)</text>
+            </g>
+          </svg>`,
+
+        "4-1": `
+          <svg viewBox="0 0 440 280" class="w-full h-auto rounded-2xl border border-sky-100 shadow-xs">
+            <rect width="440" height="280" fill="#FFFDF7"/>
+            <!-- Ava Asking -->
+            <g transform="translate(75, 112)">
+              <path d="M12 32 Q12 8 33 8 Q54 8 54 32 L56 60 L10 60 Z" fill="#475569"/>
+              <rect x="14" y="54" width="38" height="52" rx="12" fill="#38BDF8"/>
+              <circle cx="33" cy="30" r="20" fill="#FED7AA"/>
+              <circle cx="27" cy="30" r="2.3" fill="#1E293B"/><circle cx="39" cy="30" r="2.3" fill="#1E293B"/>
+              <path d="M27 38 Q33 43 39 38" stroke="#1E293B" stroke-width="2.2" fill="none"/>
+              <rect x="0" y="-42" width="145" height="34" rx="14" fill="#E0F2FE" stroke="#0284C7" stroke-width="2"/>
+              <text x="72" y="-20" text-anchor="middle" font-size="12" font-weight="800" fill="#0369A1" font-family="Nunito">Nationality?</text>
+            </g>
+            <!-- Amir Answering -->
+            <g transform="translate(265, 112)">
+              <rect x="14" y="54" width="42" height="52" rx="12" fill="#10B981"/>
+              <circle cx="35" cy="30" r="21" fill="#FDBA74"/>
+              <rect x="16" y="6" width="38" height="14" rx="4" fill="#1E293B"/>
+              <circle cx="28" cy="30" r="2.4" fill="#1E293B"/><circle cx="42" cy="30" r="2.4" fill="#1E293B"/>
+              <path d="M28 39 Q35 45 42 39" stroke="#1E293B" stroke-width="2.3" fill="none"/>
+              <rect x="-45" y="-54" width="185" height="46" rx="14" fill="#DCFCE7" stroke="#16A34A" stroke-width="2"/>
+              <text x="47" y="-34" text-anchor="middle" font-size="12" font-weight="800" fill="#166534" font-family="Nunito">I am Malaysian!</text>
+              <text x="47" y="-17" text-anchor="middle" font-size="11" font-weight="700" fill="#15803D" font-family="Nunito">Malay &amp; English</text>
+            </g>
+          </svg>`,
+
+        "4-2": `
+          <svg viewBox="0 0 440 280" class="w-full h-auto rounded-2xl border border-sky-100 shadow-xs">
+            <rect width="440" height="280" fill="#F0FDF4"/>
+            <rect x="295" y="45" width="115" height="65" rx="12" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/>
+            <text x="352" y="82" text-anchor="middle" font-size="14" font-weight="800" fill="#92400E" font-family="Nunito">CANTEEN →</text>
+            <!-- Noah, Amir, Joseph Walking Together -->
+            <g transform="translate(55, 115)" class="anim-walk">
+              <!-- Noah -->
+              <circle cx="30" cy="26" r="19" fill="#FED7AA"/><rect x="14" y="46" width="32" height="48" rx="10" fill="#0284C7"/>
+              <text x="30" y="110" text-anchor="middle" font-size="11" font-weight="800" fill="#0369A1" font-family="Nunito">Noah</text>
+              <!-- Amir with Books -->
+              <circle cx="110" cy="26" r="19" fill="#FDBA74"/><rect x="13" y="4" width="34" height="12" rx="3" fill="#1E293B" transform="translate(80,0)"/>
+              <rect x="94" y="46" width="32" height="48" rx="10" fill="#10B981"/>
+              <rect x="96" y="58" width="28" height="14" rx="3" fill="#FDE047" stroke="#D97706" stroke-width="1.5"/>
+              <text x="110" y="110" text-anchor="middle" font-size="11" font-weight="800" fill="#047857" font-family="Nunito">Amir</text>
+              <!-- Joseph -->
+              <circle cx="190" cy="26" r="19" fill="#FDE68A"/><rect x="174" y="46" width="32" height="48" rx="10" fill="#F59E0B"/>
+              <text x="190" y="110" text-anchor="middle" font-size="11" font-weight="800" fill="#92400E" font-family="Nunito">Joseph</text>
+            </g>
+          </svg>`,
+
+        // STORY 5: A Letter to a Penfriend
+        "5-0": `
+          <svg viewBox="0 0 440 280" class="w-full h-auto rounded-2xl border border-sky-100 shadow-xs">
+            <rect width="440" height="280" fill="#FFFBEB"/>
+            <!-- Window with Friday Afternoon Sun -->
+            <rect x="315" y="32" width="85" height="85" rx="10" fill="#E0F2FE" stroke="#94A3B8" stroke-width="3"/>
+            <circle cx="355" cy="68" r="18" fill="#FDBA74" class="anim-sun"/>
+            <!-- Desk -->
+            <rect x="45" y="185" width="350" height="75" rx="12" fill="#FDE68A" stroke="#D97706" stroke-width="2"/>
+            <!-- Noah Writing Letter -->
+            <g transform="translate(135, 92)">
+              <rect x="16" y="54" width="52" height="42" rx="12" fill="#0284C7"/>
+              <circle cx="42" cy="30" r="22" fill="#FED7AA"/>
+              <path d="M20 25 Q42 4 64 25 Z" fill="#334155"/>
+              <circle cx="35" cy="30" r="2.4" fill="#1E293B"/><circle cx="49" cy="30" r="2.4" fill="#1E293B"/>
+              <path d="M36 39 Q42 44 48 39" stroke="#1E293B" stroke-width="2.2" fill="none"/>
+            </g>
+            <!-- Letter Paper & Animated Pen -->
+            <rect x="165" y="196" width="110" height="52" rx="6" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2"/>
+            <line x1="178" y1="212" x2="260" y2="212" stroke="#CBD5E1" stroke-width="2.5"/>
+            <line x1="178" y1="224" x2="245" y2="224" stroke="#CBD5E1" stroke-width="2.5"/>
+            <g class="anim-pen">
+              <polygon points="248,224 275,190 282,196 255,230" fill="#0284C7"/>
+            </g>
+          </svg>`,
+
+        "5-1": `
+          <svg viewBox="0 0 440 280" class="w-full h-auto rounded-2xl border border-sky-100 shadow-xs">
+            <rect width="440" height="280" fill="#F0F9FF"/>
+            <!-- Big Letter Page Showing Noah's Life -->
+            <rect x="55" y="24" width="330" height="232" rx="16" fill="#FFFFFF" stroke="#38BDF8" stroke-width="3"/>
+            <text x="220" y="56" text-anchor="middle" font-size="16" font-weight="800" fill="#0284C7" font-family="Nunito">Dear Penfriend,</text>
+            <!-- 3 Mini Badges inside Letter -->
+            <g font-family="Nunito" font-weight="800" font-size="12" text-anchor="middle">
+              <rect x="78" y="76" width="88" height="95" rx="12" fill="#FEF3C7"/>
+              <text x="122" y="114" fill="#92400E">🏠 Home</text>
+              <text x="122" y="136" font-size="10" fill="#B45309">Where I live</text>
+
+              <rect x="176" y="76" width="88" height="95" rx="12" fill="#E0F2FE"/>
+              <text x="220" y="114" fill="#0369A1">📚 Hobby</text>
+              <text x="220" y="136" font-size="10" fill="#0284C7">Reading</text>
+
+              <rect x="274" y="76" width="88" height="95" rx="12" fill="#DCFCE7"/>
+              <text x="318" y="114" fill="#166534">😊 Friends</text>
+              <text x="318" y="136" font-size="10" fill="#15803D">Joseph, Ava, Amir</text>
+            </g>
+            <text x="220" y="214" text-anchor="middle" font-size="14" font-weight="800" fill="#334155" font-family="Nunito">Happy days at M.1 School!</text>
+          </svg>`,
+
+        "5-2": `
+          <svg viewBox="0 0 440 280" class="w-full h-auto rounded-2xl border border-sky-100 shadow-xs">
+            <rect width="440" height="280" fill="#FFFDF9"/>
+            <!-- Sealed Envelope with Heart Stamp -->
+            <g transform="translate(115, 36)" class="anim-cloud">
+              <rect width="210" height="115" rx="14" fill="#FEF3C7" stroke="#F59E0B" stroke-width="3"/>
+              <polyline points="6,8 105,68 204,8" fill="none" stroke="#F59E0B" stroke-width="3"/>
+              <circle cx="105" cy="68" r="14" fill="#EF4444"/>
+              <text x="105" y="73" text-anchor="middle" font-size="13" fill="#FFFFFF">♥</text>
+            </g>
+            <!-- Proud & Confident Noah -->
+            <g transform="translate(182, 152)">
+              <rect x="14" y="48" width="48" height="52" rx="12" fill="#0284C7"/>
+              <circle cx="38" cy="26" r="21" fill="#FED7AA"/>
+              <path d="M18 22 Q38 4 58 22 Z" fill="#334155"/>
+              <circle cx="31" cy="26" r="2.5" fill="#1E293B"/><circle cx="45" cy="26" r="2.5" fill="#1E293B"/>
+              <path d="M30 35 Q38 43 46 35" stroke="#1E293B" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            </g>
+          </svg>`
+      };
+
+      return scenes[key] || renderCoverCharactersSVG();
+    }
+
+    // =========================================================================
+    // 5. TEXT HIGHLIGHTING & INTERACTIVE WORD POPUP LOGIC
+    // =========================================================================
+    function buildInteractiveSentenceHTML(sentenceText, vocabList) {
+      // Escape HTML safely and wrap exact target words
+      let tokens = sentenceText.split(/(\b[A-Za-z]+\b)/);
+      return tokens.map(token => {
+        const lower = token.toLowerCase();
+        const matched = vocabList.find(v => v.word.toLowerCase() === lower);
+        if (matched) {
+          return `<button type="button" onclick="openWordPopup('${matched.word}')" class="vocab-token font-en" title="คลิกเพื่อฟังเสียงและดูความหมาย">${token}</button>`;
+        }
+        return token;
+      }).join("");
+    }
+
+    function openWordPopup(wordStr) {
+      const story = STORIES.find(s => s.id === state.storyId) || STORIES[0];
+      let vocabObj = story.vocab.find(v => v.word.toLowerCase() === wordStr.toLowerCase());
+      if (!vocabObj) {
+        for (const s of STORIES) {
+          vocabObj = s.vocab.find(v => v.word.toLowerCase() === wordStr.toLowerCase());
+          if (vocabObj) break;
+        }
+      }
+      if (!vocabObj) return;
+
+      state.activePopupWord = vocabObj.word;
+      document.getElementById("popup-word").textContent = vocabObj.word;
+      document.getElementById("popup-ipa").textContent = vocabObj.ipa;
+      document.getElementById("popup-th").textContent = vocabObj.th;
+      document.getElementById("popup-ms").textContent = vocabObj.ms;
+      document.getElementById("popup-accent-badge").textContent = state.accent === "en-GB" ? "Oxford UK (en-GB)" : "Cambridge US (en-US)";
+
+      const backdrop = document.getElementById("word-popup-backdrop");
+      backdrop.classList.remove("hidden");
+      backdrop.classList.add("flex");
+
+      // Automatically pronounce word clearly on tap
+      speakText(vocabObj.word, 0.92);
+    }
+
+    function speakCurrentPopupWord() {
+      if (state.activePopupWord) {
+        speakText(state.activePopupWord, 0.9);
+      }
+    }
+
+    function closeWordPopup() {
+      const backdrop = document.getElementById("word-popup-backdrop");
+      backdrop.classList.add("hidden");
+      backdrop.classList.remove("flex");
+      state.activePopupWord = null;
+    }
+
+    // =========================================================================
+    // 6. VIEW CONTROLLERS & RENDERERS
+    // =========================================================================
+    function navigateTo(view, storyId = null, pageIndex = 0) {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      state.view = view;
+      if (storyId !== null) state.storyId = storyId;
+      state.pageIndex = pageIndex;
+      state.showParagraphTrans = false;
+
+      if (view === "pretest") {
+        state.preAnswers = {};
+        state.preSubmitted = false;
+      }
+      if (view === "posttest") {
+        state.postAnswers = {};
+        state.postSubmitted = false;
+        state.projectorQIndex = 0;
+        state.projectorShowAnswer = false;
+      }
+
+      playPageFlipSound();
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function setAccent(accentCode) {
+      state.accent = accentCode;
+      document.getElementById("btn-accent-uk").className =
+        accentCode === "en-GB"
+          ? "px-2.5 py-1.5 rounded-lg bg-sky-600 text-white transition"
+          : "px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-sky-700 transition";
+      document.getElementById("btn-accent-us").className =
+        accentCode === "en-US"
+          ? "px-2.5 py-1.5 rounded-lg bg-sky-600 text-white transition"
+          : "px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-sky-700 transition";
+      showToast(accentCode === "en-GB" ? "เปลี่ยนสำเนียงเป็น Oxford UK (en-GB)" : "เปลี่ยนสำเนียงเป็น US (en-US)");
+    }
+
+    function setTransLang(langCode) {
+      state.transLang = langCode;
+      document.getElementById("btn-lang-th").className =
+        langCode === "th"
+          ? "px-2.5 py-1.5 rounded-lg bg-amber-500 text-white transition"
+          : "px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-amber-700 transition";
+      document.getElementById("btn-lang-ms").className =
+        langCode === "ms"
+          ? "px-2.5 py-1.5 rounded-lg bg-amber-500 text-white transition"
+          : "px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-amber-700 transition";
+      render();
+    }
+
+    function toggleProjectorMode() {
+      state.projectorMode = !state.projectorMode;
+      document.body.classList.toggle("projector-mode", state.projectorMode);
+      const btn = document.getElementById("btn-projector");
+      if (state.projectorMode) {
+        btn.classList.add("bg-amber-100", "border-amber-400", "text-amber-900");
+        showToast("เปิดโหมดครูฉายขึ้นจอ: ขยายขนาดตัวอักษรใหญ่พิเศษ");
+      } else {
+        btn.classList.remove("bg-amber-100", "border-amber-400", "text-amber-900");
+        showToast("ปิดโหมดครูฉายขึ้นจอแล้ว");
+      }
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById("toast-box");
+      const textEl = document.getElementById("toast-message");
+      textEl.innerHTML = `<i class="fa-solid fa-circle-info text-amber-300"></i> <span>${msg}</span>`;
+      box.classList.remove("opacity-0");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        box.classList.add("opacity-0");
+      }, 2400);
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW 1: COVER & TABLE OF CONTENTS (BOOK SPREAD)
+    // -------------------------------------------------------------------------
+    function renderCoverView() {
+      const completedCount = STORIES.filter(s => getStoryProgress(s.id).completed).length;
+
+      const cardsHTML = STORIES.map(story => {
+        const prog = getStoryProgress(story.id);
+        let statusBadge = `<span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-semibold">ยังไม่เริ่ม</span>`;
+        if (prog.completed) {
+          statusBadge = `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold"><i class="fa-solid fa-circle-check mr-1"></i>จบแล้ว (${prog.postScore}/6)</span>`;
+        } else if (prog.preScore !== null) {
+          statusBadge = `<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">Pre-test: ${prog.preScore}/5</span>`;
+        }
+
+        return `
+          <div class="group bg-white hover:bg-sky-50/60 border border-slate-200 hover:border-sky-300 rounded-2xl p-3.5 transition shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 rounded-xl ${story.badgeColor} font-en font-extrabold text-base flex items-center justify-center shrink-0 mt-0.5">
+                ${story.id}
+              </div>
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="font-en font-extrabold text-base sm:text-lg text-slate-800 group-hover:text-sky-700 transition">
+                    ${story.titleEn}
+                  </h3>
+                  ${statusBadge}
+                </div>
+                <p class="text-xs sm:text-sm font-semibold text-sky-700">${story.titleTh}</p>
+                <p class="text-xs text-slate-500 mt-0.5 line-clamp-1">${story.summaryTh}</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
+              <button onclick="navigateTo('reader', ${story.id}, 0)" class="px-3 py-2 rounded-xl bg-white border border-sky-200 hover:bg-sky-100 text-sky-700 text-xs font-bold transition" title="เปิดอ่านเนื้อเรื่องทันที">
+                อ่านเลย
+              </button>
+              <button onclick="navigateTo('pretest', ${story.id}, 0)" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-2xs transition">
+                <span>เริ่มเรียน</span>
+                <i class="fa-solid fa-arrow-right"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <div class="book-cover-board page-turn-enter">
+          <div class="book-paper book-spread overflow-hidden">
+            <!-- Left Cover Page: Book Title & Characters -->
+            <div class="book-page-left p-6 sm:p-8 flex flex-col justify-between bg-gradient-to-b from-[#FFFDF9] to-[#F0F9FF]">
+              <div>
+                <div class="flex flex-wrap items-center gap-2 mb-3">
+                  <span class="px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-bold">
+                    ชั้นมัธยมศึกษาปีที่ 1 (ม.1)
+                  </span>
+                  <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">
+                    SPARK 1 • Unit 1
+                  </span>
+                  <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
+                    มาตรฐาน ต 1.1 ม.1/4
+                  </span>
+                </div>
+
+                <h1 class="font-en text-3xl sm:text-4xl font-extrabold text-slate-800 tracking-tight leading-tight">
+                  Story Tale:<br />
+                  <span class="text-sky-600">Back to School Adventure</span>
+                </h1>
+                <p class="text-sm sm:text-base text-slate-600 mt-2 leading-relaxed">
+                  หนังสืออิเล็กทรอนิกส์นิทานภาษาอังกฤษแบบโต้ตอบ (Interactive E-book) ฝึกอ่าน จับใจความ และเรียนรู้คำศัพท์พื้นฐานผ่านภาพอนิเมชันและเสียงเจ้าของภาษา
+                </p>
+              </div>
+
+              <!-- Illustrated Cover Characters -->
+              <div class="my-5">
+                ${renderCoverCharactersSVG()}
+              </div>
+
+              <!-- Curriculum & Feature Highlights -->
+              <div class="grid grid-cols-3 gap-2.5 pt-3 border-t border-sky-100 text-center">
+                <div class="p-2.5 rounded-xl bg-white border border-sky-100">
+                  <p class="font-en font-extrabold text-lg text-sky-700">5 ตอน</p>
+                  <p class="text-xs text-slate-500">เนื้อเรื่องต่อเนื่อง</p>
+                </div>
+                <div class="p-2.5 rounded-xl bg-white border border-amber-100">
+                  <p class="font-en font-extrabold text-lg text-amber-600">35 คำ</p>
+                  <p class="text-xs text-slate-500">เสียง Oxford / UK</p>
+                </div>
+                <div class="p-2.5 rounded-xl bg-white border border-emerald-100">
+                  <p class="font-en font-extrabold text-lg text-emerald-600">${completedCount}/5</p>
+                  <p class="text-xs text-slate-500">ความก้าวหน้า</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Cover Page: Interactive Table of Contents -->
+            <div class="book-page-right p-6 sm:p-8 flex flex-col justify-between bg-[#FFFDF9]">
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-800 flex items-center gap-2">
+                      <i class="fa-solid fa-list-ol text-sky-600"></i>
+                      สารบัญนิทานทั้ง 5 ตอน
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-500">เลือกตอนที่ต้องการเพื่อทำแบบฝึกก่อนอ่านและเปิดอ่านเนื้อเรื่อง</p>
+                  </div>
+                </div>
+
+                <div class="space-y-3">
+                  ${cardsHTML}
+                </div>
+              </div>
+
+              <div class="mt-5 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                <span><i class="fa-solid fa-hand-pointer text-amber-500 mr-1"></i>แตะคำศัพท์สีเหลืองในเนื้อเรื่องเพื่อฟังเสียง & ดูคำแปล 2 ภาษา</span>
+                <span class="font-en font-bold text-slate-400">Page i</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW 2: PRE-READING VOCABULARY CHECK
+    // -------------------------------------------------------------------------
+    function renderPreTestView() {
+      const story = STORIES.find(s => s.id === state.storyId) || STORIES[0];
+      const prog = getStoryProgress(story.id);
+
+      const vocabChips = story.vocab.map(v => `
+        <span class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 font-en font-bold text-amber-900 text-sm">
+          ${v.word}
+        </span>
+      `).join("");
+
+      const questionsHTML = story.preTest.map((item, qIdx) => {
+        const selected = state.preAnswers[qIdx];
+        const optionsHTML = item.options.map((opt, oIdx) => {
+          let btnStyle = "bg-white border-slate-200 hover:border-sky-300 text-slate-700";
+          if (state.preSubmitted) {
+            if (oIdx === item.ans) {
+              btnStyle = "bg-emerald-50 border-emerald-400 text-emerald-900 font-bold";
+            } else if (selected === oIdx && selected !== item.ans) {
+              btnStyle = "bg-rose-50 border-rose-300 text-rose-800";
+            }
+          } else if (selected === oIdx) {
+            btnStyle = "bg-sky-50 border-sky-500 text-sky-900 font-bold ring-2 ring-sky-200";
+          }
+
+          return `
+            <button type="button" ${state.preSubmitted ? "disabled" : ""} onclick="selectPreAnswer(${qIdx}, ${oIdx})"
+              class="w-full text-left px-4 py-2.5 rounded-xl border text-sm transition flex items-center justify-between ${btnStyle}">
+              <span>${opt}</span>
+              ${state.preSubmitted && oIdx === item.ans ? '<i class="fa-solid fa-circle-check text-emerald-600"></i>' : ""}
+            </button>
+          `;
+        }).join("");
+
+        return `
+          <div class="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/80">
+            <p class="font-bold text-slate-800 text-sm sm:text-base mb-2.5">${qIdx + 1}. ${item.q}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              ${optionsHTML}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <div class="book-wrapper page-turn-enter max-w-4xl mx-auto">
+          <div class="book-paper p-5 sm:p-8">
+            <!-- Top Nav -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-200">
+              <button onclick="navigateTo('cover')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-house"></i>
+                <span>กลับหน้าสารบัญ</span>
+              </button>
+              <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">
+                ขั้นตอนที่ 1: แบบฝึกวัดพื้นฐานคำศัพท์ก่อนอ่าน (Pre-Reading Check)
+              </span>
+            </div>
+
+            <!-- Story Header & Target Vocabulary Preview -->
+            <div class="mb-6">
+              <h2 class="font-en text-2xl sm:text-3xl font-extrabold text-slate-800">
+                ${story.number}: <span class="text-sky-600">${story.titleEn}</span>
+              </h2>
+              <p class="text-sm text-slate-600 mt-1">
+                สำรวจคำศัพท์เป้าหมาย 7 คำประจำตอนนี้ และลองทำแบบทดสอบสั้นๆ 5 ข้อเพื่อวัดพื้นฐานก่อนอ่านเรื่อง
+              </p>
+              <div class="flex flex-wrap gap-2 mt-3">
+                ${vocabChips}
+              </div>
+            </div>
+
+            <!-- Questions -->
+            <div class="space-y-3.5 mb-6">
+              ${questionsHTML}
+            </div>
+
+            <!-- Result Banner if Submitted -->
+            ${state.preSubmitted ? `
+              <div class="p-4 rounded-2xl bg-sky-50 border border-sky-200 mb-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <div>
+                  <p class="font-bold text-sky-900 text-base">
+                    <i class="fa-solid fa-award text-amber-500 mr-1.5"></i>
+                    คะแนนก่อนอ่าน (Pre-test Score): <span class="text-xl text-sky-700">${prog.preScore} / 5</span> คะแนน
+                  </p>
+                  <p class="text-xs sm:text-sm text-slate-600">ระบบบันทึกคะแนนไว้แล้ว มาอ่านนิทานและกดฟังเสียงคำศัพท์เพื่อเพิ่มคะแนนหลังเรียนกันเลย!</p>
+                </div>
+                <button onclick="navigateTo('reader', ${story.id}, 0)" class="px-5 py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm sm:text-base flex items-center gap-2 shadow-sm transition shrink-0">
+                  <span>เปิดอ่านนิทานหน้า 1</span>
+                  <i class="fa-solid fa-book-open"></i>
+                </button>
+              </div>
+            ` : `
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                <button onclick="navigateTo('reader', ${story.id}, 0)" class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-600 text-sm font-semibold transition">
+                  ข้ามไปอ่านเนื้อเรื่อง (กรณีทำลงกระดาษแล้ว)
+                </button>
+                <button onclick="submitPreTest()" class="px-6 py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm sm:text-base flex items-center gap-2 shadow-sm transition">
+                  <i class="fa-solid fa-paper-plane"></i>
+                  <span>ส่งคำตอบก่อนอ่าน (Submit Pre-Test)</span>
+                </button>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function selectPreAnswer(qIdx, oIdx) {
+      state.preAnswers[qIdx] = oIdx;
+      render();
+    }
+
+    function submitPreTest() {
+      const story = STORIES.find(s => s.id === state.storyId) || STORIES[0];
+      if (Object.keys(state.preAnswers).length < story.preTest.length) {
+        showToast("กรุณาตอบคำถามให้ครบทั้ง 5 ข้อก่อนส่งคำตอบครับ");
+        return;
+      }
+      let score = 0;
+      story.preTest.forEach((item, idx) => {
+        if (state.preAnswers[idx] === item.ans) score++;
+      });
+      const prog = getStoryProgress(story.id);
+      prog.preScore = score;
+      saveProgress();
+      state.preSubmitted = true;
+      render();
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW 3: INTERACTIVE E-BOOK READER (BOOK SPREAD)
+    // -------------------------------------------------------------------------
+    function renderReaderView() {
+      const story = STORIES.find(s => s.id === state.storyId) || STORIES[0];
+      const page = story.pages[state.pageIndex];
+      const totalPages = story.pages.length;
+      const isFirstPage = state.pageIndex === 0;
+      const isLastPage = state.pageIndex === totalPages - 1;
+
+      const interactiveHTML = buildInteractiveSentenceHTML(page.en, story.vocab);
+      const transText = state.transLang === "th" ? page.th : page.ms;
+      const transLabel = state.transLang === "th" ? "คำแปลภาษาไทย" : "Terjemahan Bahasa Rumi";
+
+      // Page indicator dots
+      const dotsHTML = story.pages.map((_, idx) => `
+        <button onclick="goToStoryPage(${idx})" class="h-2.5 rounded-full transition-all ${idx === state.pageIndex ? "w-8 bg-sky-600" : "w-2.5 bg-slate-300 hover:bg-sky-400"}" aria-label="ไปหน้าที่ ${idx + 1}"></button>
+      `).join("");
+
+      return `
+        <div class="space-y-4 page-turn-enter">
+          <!-- Top Reader Navigation Bar -->
+          <div class="bg-white/95 border border-sky-100 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 shadow-2xs">
+            <button onclick="navigateTo('cover')" class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-house"></i>
+              <span>สารบัญ</span>
+            </button>
+
+            <div class="text-center">
+              <span class="text-xs font-bold text-sky-600 uppercase tracking-wide block">${story.number} • SPARK 1 Unit 1</span>
+              <h2 class="font-en font-extrabold text-base sm:text-lg text-slate-800">${story.titleEn}</h2>
+            </div>
+
+            <div class="flex items-center gap-2">
+              ${dotsHTML}
+              <span class="ml-1 text-xs font-bold text-slate-500">หน้า ${state.pageIndex + 1}/${totalPages}</span>
+            </div>
+          </div>
+
+          <!-- Physical Book Two-Page Spread -->
+          <div class="book-wrapper">
+            <div class="book-paper book-spread">
+              <!-- LEFT PAGE: Animated Story Illustration -->
+              <div class="book-page-left p-5 sm:p-7 flex flex-col justify-between bg-gradient-to-b from-[#FFFDF9] to-[#F8FAFC]">
+                <div class="flex items-center justify-between mb-3">
+                  <span class="px-3 py-1 rounded-full bg-sky-100/80 text-sky-800 text-xs font-bold">
+                    <i class="fa-solid fa-film mr-1"></i>${page.sceneLabel}
+                  </span>
+                  <span class="font-en text-xs font-bold text-slate-400">Illustration ${state.pageIndex + 1}</span>
+                </div>
+
+                <div class="my-auto">
+                  ${getStorySceneSVG(story.id, state.pageIndex)}
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                  <span><i class="fa-solid fa-sparkles text-amber-500 mr-1"></i>ภาพอนิเมชันประกอบเหตุการณ์</span>
+                  <span class="font-en font-bold text-slate-400">Page ${state.pageIndex * 2 + 1}</span>
+                </div>
+              </div>
+
+              <!-- RIGHT PAGE: Interactive Story Text & Audio Tools -->
+              <div class="book-page-right p-5 sm:p-8 flex flex-col justify-between bg-[#FFFDF9]">
+                <div>
+                  <div class="flex items-center justify-between mb-4">
+                    <span class="text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full">
+                      <i class="fa-solid fa-hand-pointer mr-1"></i>แตะคำศัพท์สีเหลืองเพื่อฟังเสียงและแปล
+                    </span>
+                    <!-- Reading Speed Toggle -->
+                    <div class="flex items-center gap-1 bg-slate-100 rounded-lg p-0.5 text-xs font-en font-bold">
+                      <button onclick="setSpeechRate(1.0)" class="px-2 py-1 rounded-md ${state.speechRate === 1.0 ? "bg-white text-sky-700 shadow-2xs" : "text-slate-500"}">1.0x</button>
+                      <button onclick="setSpeechRate(0.78)" class="px-2 py-1 rounded-md ${state.speechRate === 0.78 ? "bg-white text-sky-700 shadow-2xs" : "text-slate-500"}">0.8x ช้า</button>
+                    </div>
+                  </div>
+
+                  <!-- Main English Story Paragraph -->
+                  <div id="story-paragraph-box" class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs transition">
+                    <p class="story-text-body font-en text-xl sm:text-2xl font-semibold text-slate-800 leading-relaxed">
+                      ${interactiveHTML}
+                    </p>
+                  </div>
+
+                  <!-- Read Aloud & Paragraph Translation Action Buttons -->
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-4">
+                    <button onclick="readPageAloud()" class="py-3 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 active:scale-[0.99] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-2xs transition">
+                      <i class="fa-solid fa-volume-high"></i>
+                      <span>ฟังเสียงอ่านทั้งย่อหน้า</span>
+                    </button>
+
+                    <button onclick="toggleParagraphTranslation()" class="py-3 px-4 rounded-xl ${state.showParagraphTrans ? "bg-amber-500 text-white" : "bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200"} font-bold text-sm flex items-center justify-center gap-2 transition">
+                      <i class="fa-solid fa-language"></i>
+                      <span>${state.showParagraphTrans ? "ซ่อนคำแปลทั้งย่อหน้า" : `แปลทั้งย่อหน้า (${state.transLang === "th" ? "ไทย" : "Rumi"})`}</span>
+                    </button>
+                  </div>
+
+                  <!-- Collapsible Full Paragraph Translation Box -->
+                  ${state.showParagraphTrans ? `
+                    <div class="mt-3.5 p-4 rounded-2xl bg-amber-50/90 border border-amber-200 transition">
+                      <span class="text-xs font-bold text-amber-800 block mb-1">${transLabel}:</span>
+                      <p class="translation-text-body text-base sm:text-lg font-medium text-slate-800 leading-relaxed">
+                        ${transText}
+                      </p>
+                    </div>
+                  ` : ""}
+                </div>
+
+                <!-- Bottom Page Flip Controls -->
+                <div class="mt-6 pt-4 border-t border-slate-200/80 flex items-center justify-between gap-3">
+                  <button onclick="prevStoryPage()" ${isFirstPage ? "disabled" : ""} class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none text-slate-700 font-bold text-sm flex items-center gap-2 transition">
+                    <i class="fa-solid fa-chevron-left"></i>
+                    <span>หน้าก่อนหน้า</span>
+                  </button>
+
+                  <span class="font-en text-xs font-bold text-slate-400 hidden sm:inline">Page ${state.pageIndex * 2 + 2}</span>
+
+                  ${isLastPage ? `
+                    <button onclick="navigateTo('posttest', ${story.id}, 0)" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm flex items-center gap-2 shadow-sm transition">
+                      <span>จบตอน & ทำแบบฝึกภายนอก</span>
+                      <i class="fa-solid fa-clipboard-check"></i>
+                    </button>
+                  ` : `
+                    <button onclick="nextStoryPage()" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm flex items-center gap-2 shadow-sm transition">
+                      <span>หน้าถัดไป</span>
+                      <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                  `}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function setSpeechRate(rate) {
+      state.speechRate = rate;
+      render();
+    }
+
+    function readPageAloud() {
+      const story = STORIES.find(s => s.id === state.storyId) || STORIES[0];
+      const page = story.pages[state.pageIndex];
+      const box = document.getElementById("story-paragraph-box");
+      speakText(
+        page.en,
+        state.speechRate,
+        () => { if (box) box.classList.add("sentence-reading"); },
+        () => { if (box) box.classList.remove("sentence-reading"); }
+      );
+    }
+
+    function toggleParagraphTranslation() {
+      state.showParagraphTrans = !state.showParagraphTrans;
+      render();
+    }
+
+    function goToStoryPage(idx) {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      state.pageIndex = idx;
+      state.showParagraphTrans = false;
+      playPageFlipSound();
+      render();
+    }
+
+    function prevStoryPage() {
+      if (state.pageIndex > 0) {
+        goToStoryPage(state.pageIndex - 1);
+      }
+    }
+
+    function nextStoryPage() {
+      const story = STORIES.find(s => s.id === state.storyId) || STORIES[0];
+      if (state.pageIndex < story.pages.length - 1) {
+        goToStoryPage(state.pageIndex + 1);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW 4: END OF STORY & EXTERNAL POST-TEST (STUDENT & PROJECTOR MODES)
+    // -------------------------------------------------------------------------
+    function renderPostTestView() {
+      const story = STORIES.find(s => s.id === state.storyId) || STORIES[0];
+      const prog = getStoryProgress(story.id);
+      const nextStory = STORIES.find(s => s.id === story.id + 1);
+
+      return `
+        <div class="book-wrapper page-turn-enter max-w-5xl mx-auto">
+          <div class="book-paper p-5 sm:p-8">
+            <!-- Header Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-200">
+              <div class="flex items-center gap-2">
+                <button onclick="navigateTo('reader', ${story.id}, 2)" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold flex items-center gap-1.5 transition">
+                  <i class="fa-solid fa-arrow-left"></i>
+                  <span>ย้อนกลับไปอ่านเนื้อเรื่อง</span>
+                </button>
+                <button onclick="navigateTo('cover')" class="px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 text-sm font-semibold transition">
+                  สารบัญ
+                </button>
+              </div>
+
+              <!-- Mode Switcher: Student Device vs Classroom Projector -->
+              <div class="flex items-center bg-slate-100 p-1 rounded-xl text-xs sm:text-sm font-bold">
+                <button onclick="setPostMode('student')" class="px-3.5 py-1.5 rounded-lg transition ${state.postMode === "student" ? "bg-sky-600 text-white shadow-2xs" : "text-slate-600 hover:text-slate-900"}">
+                  <i class="fa-solid fa-mobile-screen-button mr-1.5"></i>โหมดนักเรียน (มือถือ/แท็บเล็ต)
+                </button>
+                <button onclick="setPostMode('projector')" class="px-3.5 py-1.5 rounded-lg transition ${state.postMode === "projector" ? "bg-amber-500 text-white shadow-2xs" : "text-slate-600 hover:text-slate-900"}">
+                  <i class="fa-solid fa-display mr-1.5"></i>โหมดครูฉายขึ้นจอ (ทำลงกระดาษ)
+                </button>
+              </div>
+            </div>
+
+            <!-- External Link & QR Code Info Strip -->
+            <div class="p-4 rounded-2xl bg-sky-50/80 border border-sky-200 mb-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div class="flex items-center gap-3.5">
+                <!-- Clean Crisp SVG QR Code Graphic -->
+                <div class="w-16 h-16 bg-white p-1.5 rounded-xl border border-sky-200 shrink-0 flex items-center justify-center" title="QR Code สำหรับสแกนเข้าแบบฝึกภายนอกเล่ม">
+                  <svg viewBox="0 0 36 36" class="w-full h-full fill-slate-800">
+                    <rect x="2" y="2" width="10" height="10" rx="1"/><rect x="4" y="4" width="6" height="6" fill="#FFF"/><rect x="5.5" y="5.5" width="3" height="3"/>
+                    <rect x="24" y="2" width="10" height="10" rx="1"/><rect x="26" y="4" width="6" height="6" fill="#FFF"/><rect x="27.5" y="5.5" width="3" height="3"/>
+                    <rect x="2" y="24" width="10" height="10" rx="1"/><rect x="4" y="26" width="6" height="6" fill="#FFF"/><rect x="5.5" y="27.5" width="3" height="3"/>
+                    <rect x="15" y="4" width="3" height="6"/><rect x="15" y="14" width="6" height="6"/><rect x="24" y="16" width="8" height="3"/>
+                    <rect x="15" y="24" width="4" height="8"/><rect x="23" y="23" width="9" height="4"/><rect x="27" y="29" width="5" height="5"/>
+                  </svg>
+                </div>
+                <div>
+                  <span class="text-xs font-bold text-sky-700 uppercase">External Assessment Portal • มาตรฐาน ต 1.1 ม.1/4</span>
+                  <h3 class="text-base sm:text-lg font-bold text-slate-800">
+                    แบบฝึกทบทวนหลังอ่าน: ${story.titleEn}
+                  </h3>
+                  <p class="text-xs sm:text-sm text-slate-600">
+                    วัดคำศัพท์เป้าหมาย 3 ข้อ + การจับใจความสำคัญ (Topic / Main Idea / Wh-Questions) 3 ข้อ สามารถทำซ้ำเพื่อดูพัฒนาการคะแนนได้
+                  </p>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="inline-block px-3 py-1 rounded-lg bg-white border border-sky-200 text-xs font-bold text-slate-700">
+                  Pre-Test: ${prog.preScore !== null ? prog.preScore + "/5" : "ไม่ได้ทำ"}
+                </span>
+              </div>
+            </div>
+
+            ${state.postMode === "student" ? renderStudentPostQuiz(story, prog, nextStory) : renderProjectorPostQuiz(story)}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStudentPostQuiz(story, prog, nextStory) {
+      const questionsHTML = story.postTest.map((item, qIdx) => {
+        const selected = state.postAnswers[qIdx];
+        const optionsHTML = item.options.map((opt, oIdx) => {
+          let btnStyle = "bg-white border-slate-200 hover:border-sky-300 text-slate-700";
+          if (state.postSubmitted) {
+            if (oIdx === item.ans) {
+              btnStyle = "bg-emerald-50 border-emerald-500 text-emerald-900 font-bold";
+            } else if (selected === oIdx && selected !== item.ans) {
+              btnStyle = "bg-rose-50 border-rose-400 text-rose-800";
+            }
+          } else if (selected === oIdx) {
+            btnStyle = "bg-sky-50 border-sky-500 text-sky-900 font-bold ring-2 ring-sky-200";
+          }
+
+          return `
+            <button type="button" ${state.postSubmitted ? "disabled" : ""} onclick="selectPostAnswer(${qIdx}, ${oIdx})"
+              class="w-full text-left px-4 py-2.5 rounded-xl border text-sm transition flex items-center justify-between ${btnStyle}">
+              <span>${opt}</span>
+              ${state.postSubmitted && oIdx === item.ans ? '<i class="fa-solid fa-circle-check text-emerald-600"></i>' : ""}
+            </button>
+          `;
+        }).join("");
+
+        return `
+          <div class="p-4 rounded-2xl bg-slate-50/90 border border-slate-200">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <p class="font-bold text-slate-800 text-sm sm:text-base">${item.q}</p>
+              <span class="px-2.5 py-0.5 rounded-md text-xs font-bold shrink-0 ${item.type === "Vocab" ? "bg-amber-100 text-amber-800" : "bg-sky-100 text-sky-800"}">
+                ${item.type}
+              </span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              ${optionsHTML}
+            </div>
+            ${state.postSubmitted ? `
+              <p class="mt-2.5 text-xs font-semibold text-emerald-800 bg-emerald-50/80 px-3 py-1.5 rounded-lg border border-emerald-200">
+                <i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i>คำอธิบาย: ${item.exp}
+              </p>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
+
+      let summaryCard = "";
+      if (state.postSubmitted) {
+        const preDisplay = prog.preScore !== null ? `${prog.preScore}/5 (${Math.round((prog.preScore / 5) * 100)}%)` : "ยังไม่มีคะแนนก่อนเรียน";
+        const postPercent = Math.round((prog.postScore / 6) * 100);
+        summaryCard = `
+          <div class="p-5 rounded-2xl bg-emerald-50 border-2 border-emerald-300 mb-6">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+              <div>
+                <h4 class="text-lg sm:text-xl font-extrabold text-emerald-900 flex items-center gap-2">
+                  <i class="fa-solid fa-trophy text-amber-500"></i>
+                  สรุปผลพัฒนาการเรียนรู้ — ${story.number}
+                </h4>
+                <div class="flex flex-wrap items-center gap-3 mt-2 text-sm">
+                  <span class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 font-bold text-slate-700">
+                    ก่อนอ่าน (Pre-Test): ${preDisplay}
+                  </span>
+                  <i class="fa-solid fa-arrow-right text-emerald-600"></i>
+                  <span class="px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white font-extrabold text-base">
+                    หลังอ่าน (Post-Test): ${prog.postScore}/6 (${postPercent}%)
+                  </span>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                <button onclick="retryPostTest()" class="px-4 py-2.5 rounded-xl bg-white border border-emerald-300 hover:bg-emerald-100 text-emerald-900 font-bold text-sm flex items-center gap-1.5 transition">
+                  <i class="fa-solid fa-rotate-right"></i>
+                  <span>ทำใหม่อีกครั้ง (Retry)</span>
+                </button>
+                ${nextStory ? `
+                  <button onclick="navigateTo('pretest', ${nextStory.id}, 0)" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm flex items-center gap-1.5 shadow-sm transition">
+                    <span>ไปตอนที่ ${nextStory.id}</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                  </button>
+                ` : `
+                  <button onclick="navigateTo('cover')" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm flex items-center gap-1.5 shadow-sm transition">
+                    <span>จบครบทั้ง 5 ตอน • กลับสารบัญ</span>
+                  </button>
+                `}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div>
+          ${summaryCard}
+          <div class="space-y-4 mb-6">
+            ${questionsHTML}
+          </div>
+          ${!state.postSubmitted ? `
+            <div class="flex justify-end">
+              <button onclick="submitPostTest()" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base flex items-center gap-2 shadow-sm transition">
+                <i class="fa-solid fa-check-double"></i>
+                <span>ส่งคำตอบและดูผลพัฒนาการ (Submit Post-Test)</span>
+              </button>
+            </div>
+          ` : ""}
+        </div>
+      `;
+    }
+
+    function renderProjectorPostQuiz(story) {
+      const qIdx = state.projectorQIndex;
+      const item = story.postTest[qIdx];
+      const total = story.postTest.length;
+
+      const optionsHTML = item.options.map((opt, oIdx) => {
+        const isCorrect = oIdx === item.ans;
+        const label = ["A", "B", "C"][oIdx];
+        const cardClass =
+          state.projectorShowAnswer && isCorrect
+            ? "bg-emerald-100 border-emerald-500 text-emerald-950 font-extrabold ring-4 ring-emerald-200"
+            : "bg-white border-slate-300 text-slate-800 font-bold";
+
+        return `
+          <div class="p-4 sm:p-5 rounded-2xl border-2 text-lg sm:text-xl flex items-center justify-between ${cardClass}">
+            <span><span class="inline-block w-8 h-8 rounded-lg bg-sky-100 text-sky-800 text-center leading-8 mr-3 font-en">${label}</span>${opt}</span>
+            ${state.projectorShowAnswer && isCorrect ? '<span class="px-3 py-1 rounded-full bg-emerald-600 text-white text-sm"><i class="fa-solid fa-check mr-1"></i>เฉลย</span>' : ""}
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <div class="p-6 sm:p-8 rounded-3xl bg-amber-50/60 border-2 border-amber-200">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <span class="px-3.5 py-1 rounded-full bg-amber-500 text-white text-sm font-bold">
+              โหมดครูฉายขึ้นจอห้องเรียน • ข้อที่ ${qIdx + 1} จาก ${total}
+            </span>
+            <span class="px-3 py-1 rounded-lg bg-white border border-amber-200 text-xs font-bold text-amber-900">
+              ให้นักเรียนเขียนคำตอบ A / B / C ลงในกระดาษคำตอบ
+            </span>
+          </div>
+
+          <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 mb-5 leading-snug">
+            ${item.q}
+          </h3>
+
+          <div class="space-y-3 mb-6">
+            ${optionsHTML}
+          </div>
+
+          ${state.projectorShowAnswer ? `
+            <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900 font-bold text-base mb-5">
+              <i class="fa-solid fa-lightbulb text-amber-500 mr-2"></i>คำอธิบายเฉลย: ${item.exp}
+            </div>
+          ` : ""}
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-amber-200">
+            <button onclick="prevProjectorQ()" ${qIdx === 0 ? "disabled" : ""} class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 disabled:opacity-40 text-slate-700 font-bold text-sm">
+              ◀ ข้อก่อนหน้า
+            </button>
+
+            <button onclick="toggleProjectorAnswer()" class="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm sm:text-base shadow-sm transition">
+              <i class="fa-solid fa-eye mr-1.5"></i>${state.projectorShowAnswer ? "ซ่อนเฉลย" : "แสดงเฉลยข้อนี้"}
+            </button>
+
+            <button onclick="nextProjectorQ()" ${qIdx === total - 1 ? "disabled" : ""} class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-40 text-white font-bold text-sm">
+              ข้อถัดไป ▶
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function setPostMode(mode) {
+      state.postMode = mode;
+      render();
+    }
+
+    function selectPostAnswer(qIdx, oIdx) {
+      state.postAnswers[qIdx] = oIdx;
+      render();
+    }
+
+    function submitPostTest() {
+      const story = STORIES.find(s => s.id === state.storyId) || STORIES[0];
+      if (Object.keys(state.postAnswers).length < story.postTest.length) {
+        showToast("กรุณาตอบแบบฝึกให้ครบทั้ง 6 ข้อก่อนส่งครับ");
+        return;
+      }
+      let score = 0;
+      story.postTest.forEach((item, idx) => {
+        if (state.postAnswers[idx] === item.ans) score++;
+      });
+      const prog = getStoryProgress(story.id);
+      prog.postScore = score;
+      prog.completed = true;
+      saveProgress();
+      state.postSubmitted = true;
+      render();
+    }
+
+    function retryPostTest() {
+      state.postAnswers = {};
+      state.postSubmitted = false;
+      render();
+      showToast("เริ่มทำแบบฝึกใหม่ได้เลย!");
+    }
+
+    function prevProjectorQ() {
+      if (state.projectorQIndex > 0) {
+        state.projectorQIndex--;
+        state.projectorShowAnswer = false;
+        render();
+      }
+    }
+
+    function nextProjectorQ() {
+      const story = STORIES.find(s => s.id === state.storyId) || STORIES[0];
+      if (state.projectorQIndex < story.postTest.length - 1) {
+        state.projectorQIndex++;
+        state.projectorShowAnswer = false;
+        render();
+      }
+    }
+
+    function toggleProjectorAnswer() {
+      state.projectorShowAnswer = !state.projectorShowAnswer;
+      render();
+    }
+
+    // =========================================================================
+    // 7. GLOSSARY MODAL (ALL 35 TARGET VOCABULARY WORDS)
+    // =========================================================================
+    function openGlossary() {
+      const body = document.getElementById("glossary-body");
+      body.innerHTML = STORIES.map(story => {
+        const rows = story.vocab.map(v => `
+          <tr class="border-b border-slate-100 hover:bg-sky-50/50">
+            <td class="py-2.5 px-3 font-en font-extrabold text-slate-800">${v.word}</td>
+            <td class="py-2.5 px-3 font-en text-xs sm:text-sm text-sky-700">${v.ipa}</td>
+            <td class="py-2.5 px-3 text-sm font-semibold text-slate-700">${v.th}</td>
+            <td class="py-2.5 px-3 font-en text-sm font-semibold text-slate-700">${v.ms}</td>
+            <td class="py-2.5 px-3 text-right">
+              <button onclick="speakText('${v.word}', 0.9)" class="w-8 h-8 rounded-lg bg-sky-100 hover:bg-sky-600 text-sky-700 hover:text-white inline-flex items-center justify-center transition" title="ฟังเสียง ${v.word}">
+                <i class="fa-solid fa-volume-high text-xs"></i>
+              </button>
+            </td>
+          </tr>
+        `).join("");
+
+        return `
+          <div class="border border-slate-200 rounded-2xl overflow-hidden bg-white">
+            <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+              <span class="font-bold text-sm text-slate-800">${story.number}: ${story.titleEn} (${story.titleTh})</span>
+              <span class="text-xs font-bold text-sky-700">7 คำศัพท์เป้าหมาย</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-sky-50/60 text-xs font-bold text-slate-500 border-b border-slate-200">
+                    <th class="py-2 px-3">Word</th>
+                    <th class="py-2 px-3">IPA</th>
+                    <th class="py-2 px-3">ภาษาไทย</th>
+                    <th class="py-2 px-3">Bahasa Rumi</th>
+                    <th class="py-2 px-3 text-right">เสียง</th>
+                  </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const modal = document.getElementById("glossary-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeGlossary() {
+      const modal = document.getElementById("glossary-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    // =========================================================================
+    // 8. ROOT RENDER & INITIALIZATION
+    // =========================================================================
+    function render() {
+      const root = document.getElementById("app-root");
+      if (state.view === "cover") {
+        root.innerHTML = renderCoverView();
+      } else if (state.view === "pretest") {
+        root.innerHTML = renderPreTestView();
+      } else if (state.view === "reader") {
+        root.innerHTML = renderReaderView();
+      } else if (state.view === "posttest") {
+        root.innerHTML = renderPostTestView();
+      }
+    }
+
+    window.onload = function () {
+      loadVoices();
+      render();
+    };
+  </script>
+</body>
+</html>
